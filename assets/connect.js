@@ -251,7 +251,7 @@ function responseGraph(box,points,opts){
     for(const p of peaks){const d=mk('circle',{cx:x(p.at),cy:y(p.response_ms),r:3.2,class:'rpc-rt-peak'});d.append(mk('title',{},describe(p)));svg.append(d);}
     if(average!==null){
         const ay=y(average),labelX=Math.max(left+8,right-150),labelY=top+24,arrowX=labelX+70,arrowY=Math.max(top+10,Math.min(bottom-10,ay-5)),annotation=mk('g',{class:'rpc-rt-average-annotation'});
-        annotation.append(mk('line',{x1:left,x2:right,y1:ay,y2:ay,class:'rpc-rt-average'}),mk('rect',{x:labelX-6,y:labelY-16,width:142,height:22,rx:4,class:'rpc-rt-average-label-bg'}),mk('text',{x:labelX,y:labelY,'text-anchor':'start',class:'rpc-rt-average-label'},tr('Average')+': '+number(Math.round(average))+' ms'),mk('line',{x1:arrowX,x2:arrowX,y1:labelY+6,y2:arrowY,class:'rpc-rt-average-arrow'}),mk('polygon',{points:fx(arrowX-6)+','+fx(arrowY-10)+' '+fx(arrowX+6)+','+fx(arrowY-10)+' '+fx(arrowX)+','+fx(arrowY+3),class:'rpc-rt-average-arrowhead'}));svg.append(annotation);
+        annotation.append(mk('line',{x1:left,x2:right,y1:ay,y2:ay,class:'rpc-rt-average'}),mk('rect',{x:labelX-6,y:labelY-16,width:142,height:22,rx:4,class:'rpc-rt-average-label-bg'}),mk('text',{x:labelX,y:labelY,'text-anchor':'start',class:'rpc-rt-average-label'},tr('Average')+': '+number(Math.round(average))+' ms'),mk('line',{x1:arrowX,x2:arrowX,y1:labelY+6,y2:arrowY,class:'rpc-rt-average-arrow'}),mk('polygon',{points:fx(arrowX-15)+','+fx(arrowY-12)+' '+fx(arrowX+15)+','+fx(arrowY-12)+' '+fx(arrowX)+','+fx(arrowY+4),class:'rpc-rt-average-arrowhead'}));svg.append(annotation);
     }
     // Availability strip on the same time axis: a thin teal line while checks succeed, a dark diamond per failed check, incidents as intervals
     svg.append(mk('line',{x1:left,x2:right,y1:stripY,y2:stripY,class:'rpc-av-base'}));
@@ -1062,6 +1062,8 @@ const BOT_GROUPS={
     visitors:['Visitors','#1d4ed8','#ffffff',2],
     empty:['Empty user agent','#3b82f6','#ffffff',-2],
     other:['Other bots','#60a5fa','#1e293b',0],
+    // Addresses the customer API gives without a kind of bot
+    unknown:['Kind unknown','#94a3b8','#1e293b',0],
 };
 const BOT_GROUP_ALIASES={
     login:'password_guessers',xmlrpc:'password_guessers',plesk_login:'password_guessers',brute_force:'password_guessers',bruteforce:'password_guessers','brute-force':'password_guessers',password_guessing:'password_guessers',password_guesser:'password_guessers',
@@ -1072,10 +1074,14 @@ const BOT_ACTIONS={banned:['Banned','#c23946','danger'],challenged:['Challenged'
 function botGroupKey(k){const s=String(k||'other').toLowerCase();return BOT_GROUPS[s]?s:(BOT_GROUP_ALIASES[s]||'other');}
 function botTrafficType(key){
     const kind=botGroupKey(key);
-    if(kind==='visitors')return 'human';
+    if(kind==='visitors'||kind==='unknown')return 'human';
     return ['ai_search','search','ai_training','ai_user','seo','social','service'].includes(kind)?'good':'bad';
 }
 function botGroupInfo(k){return BOT_GROUPS[botGroupKey(k)]||BOT_GROUPS.other;}
+function flagImg(code){
+    const cc=String(code||'').trim().toLowerCase();if(!/^[a-z]{2}$/.test(cc)||!cfg.flags)return null;
+    const img=el('img',null,'rpc-flag');img.src=cfg.flags+cc+'.svg';img.alt='';img.setAttribute('aria-hidden','true');img.loading='lazy';img.decoding='async';return img;
+}
 function countryFlag(code){
     const cc=String(code||'').trim().toUpperCase();
     return /^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):'';
@@ -1151,26 +1157,55 @@ function botCharacterKind(botKey,hostile){
 function appendBotCharacter(parent,x,y,color,eyeColor,botKey,hostile){
     const kind=botCharacterKind(botKey,hostile);
     if(botKey==='visitors'&&!hostile){
-        parent.append(mk('circle',{cx:fx(x),cy:fx(y-4),r:3.3,fill:'none',stroke:color,'stroke-width':1.8}));
-        parent.append(mk('path',{d:'M'+fx(x-6)+','+fx(y+7)+' Q'+fx(x-6)+','+fx(y)+' '+fx(x)+','+fx(y)+' Q'+fx(x+6)+','+fx(y)+' '+fx(x+6)+','+fx(y+7),fill:'none',stroke:color,'stroke-width':1.8,'stroke-linecap':'round'}));
-    }else if(kind==='hood'){
-        parent.append(mk('path',{d:'M'+fx(x-7)+','+fx(y+6)+' Q'+fx(x-8)+','+fx(y-5)+' '+fx(x)+','+fx(y-8)+' Q'+fx(x+8)+','+fx(y-5)+' '+fx(x+7)+','+fx(y+6)+' Z',fill:color,stroke:'none',class:'rpc-bot-hood rpc-bot-character-fill'}));
-        parent.append(mk('circle',{cx:fx(x),cy:fx(y-1),r:4.2,fill:'#2e1065',stroke:'none'}));
-        parent.append(mk('circle',{cx:fx(x-1.6),cy:fx(y-1.5),r:.8,fill:eyeColor,stroke:'none'}),mk('circle',{cx:fx(x+1.6),cy:fx(y-1.5),r:.8,fill:eyeColor,stroke:'none'}));
-        parent.append(mk('path',{d:'M'+fx(x+4)+','+fx(y+1)+' h5 m-2,-2 v4',fill:'none',stroke:'#f8d477','stroke-width':1.2,'stroke-linecap':'round',class:'rpc-bot-key'}));
-    }else if(kind==='bad'){
-        parent.append(mk('path',{d:'M'+fx(x-6)+','+fx(y-5)+' l-3,-4 5,2 4,-3 4,3 5,-2-3,4',fill:color,stroke:'none',class:'rpc-bot-horns'}));
-        parent.append(mk('rect',{x:fx(x-7),y:fx(y-5),width:14,height:12,rx:2.5,fill:color,stroke:'none',class:'rpc-bot-bad-body rpc-bot-character-fill'}));
-        parent.append(mk('path',{d:'M'+fx(x-4)+','+fx(y-1)+' l3,1 M'+fx(x+4)+','+fx(y-1)+' l-3,1',fill:'none',stroke:eyeColor,'stroke-width':1.3,'stroke-linecap':'round',class:'rpc-bot-angry-eyes'}));
-        parent.append(mk('path',{d:'M'+fx(x-3)+','+fx(y+3)+' h6',fill:'none',stroke:eyeColor,'stroke-width':1,'stroke-linecap':'round'}));
+        // A visitor is filled with half transparent white
+        parent.append(mk('circle',{cx:fx(x),cy:fx(y-4),r:3.3,fill:'#ffffff','fill-opacity':.5,stroke:color,'stroke-width':1.8,class:'rpc-visitor-fill'}));
+        parent.append(mk('path',{d:'M'+fx(x-6)+','+fx(y+7)+' Q'+fx(x-6)+','+fx(y)+' '+fx(x)+','+fx(y)+' Q'+fx(x+6)+','+fx(y)+' '+fx(x+6)+','+fx(y+7)+' Z',fill:'#ffffff','fill-opacity':.5,stroke:color,'stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round',class:'rpc-visitor-fill'}));
     }else{
-        parent.append(mk('rect',{x:fx(x-6),y:fx(y-6),width:12,height:12,rx:2.2,fill:color,stroke:'none',class:'rpc-bot-head-box rpc-bot-character-fill'}));
-        parent.append(mk('circle',{cx:fx(x-2.3),cy:fx(y-1),r:1.35,fill:eyeColor,stroke:'none'}),mk('circle',{cx:fx(x+2.3),cy:fx(y-1),r:1.35,fill:eyeColor,stroke:'none'}));
+        // A robot: rounded square head with antenna and ears, a white face screen with round eyes; good robots smile,
+        // bad ones (and every blocked one) frown under angry brows
+        const bad=kind!=='generic',ink='#1e293b',f=v=>fx(v);
+        parent.append(mk('path',{d:'M'+f(x)+','+f(y-7.4)+' V'+f(y-9.6),fill:'none',stroke:color,'stroke-width':1.3,'stroke-linecap':'round',class:'rpc-bot-antenna'}));
+        parent.append(mk('circle',{cx:f(x),cy:f(y-10.5),r:1.3,fill:color,stroke:'none',class:'rpc-bot-antenna-tip'}));
+        parent.append(mk('rect',{x:f(x-9.2),y:f(y-3.6),width:2.4,height:5,rx:1,fill:color,stroke:'none',class:'rpc-bot-ear'}),mk('rect',{x:f(x+6.8),y:f(y-3.6),width:2.4,height:5,rx:1,fill:color,stroke:'none',class:'rpc-bot-ear'}));
+        parent.append(mk('rect',{x:f(x-7.2),y:f(y-7.6),width:14.4,height:13,rx:3.2,fill:color,stroke:'none',class:'rpc-bot-head-box rpc-bot-character-fill'+(bad?' rpc-bot-bad-body':'')}));
+        parent.append(mk('rect',{x:f(x-5.1),y:f(y-5.6),width:10.2,height:8.8,rx:2.2,fill:'#ffffff','fill-opacity':.95,stroke:'none',class:'rpc-bot-face'}));
+        parent.append(mk('circle',{cx:f(x-2.2),cy:f(y-2.1),r:1.2,fill:ink,stroke:'none'}),mk('circle',{cx:f(x+2.2),cy:f(y-2.1),r:1.2,fill:ink,stroke:'none'}));
+        if(bad){
+            parent.append(mk('path',{d:'M'+f(x-3.7)+','+f(y-4.6)+' l2.4,1.2 M'+f(x+3.7)+','+f(y-4.6)+' l-2.4,1.2',fill:'none',stroke:ink,'stroke-width':.9,'stroke-linecap':'round',class:'rpc-bot-angry-eyes'}));
+            parent.append(mk('path',{d:'M'+f(x-2)+','+f(y+1.9)+' Q'+f(x)+','+f(y+.6)+' '+f(x+2)+','+f(y+1.9),fill:'none',stroke:ink,'stroke-width':.9,'stroke-linecap':'round'}));
+        }else parent.append(mk('path',{d:'M'+f(x-2.1)+','+f(y+.5)+' Q'+f(x)+','+f(y+2.4)+' '+f(x+2.1)+','+f(y+.5),fill:'none',stroke:ink,'stroke-width':.9,'stroke-linecap':'round'}));
     }
 }
+// While the pointer is over the animation it slowly zooms in (at most 300 %), the view sliding with the pointer;
+// leaving zooms back out. The state lives on root, so a refresh every 5 minutes keeps the zoom.
+function botZoom(root,svg){
+    const W=760,H=600,MAX=3,z=root._rpcBotZoom||(root._rpcBotZoom={s:1,px:.5,py:.5,tx:.5,ty:.5,over:false});
+    const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduced)return;
+    const at=ev=>{const r=svg.getBoundingClientRect();if(!r.width||!r.height)return;z.tx=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));z.ty=Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height));};
+    svg.addEventListener('pointerenter',ev=>{z.over=true;at(ev);});
+    svg.addEventListener('pointermove',at);
+    svg.addEventListener('pointerleave',()=>{z.over=false;});
+    let last=0;
+    const step=now=>{
+        if(!svg.isConnected)return;requestAnimationFrame(step);
+        const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(!dt)return;
+        // In: very slowly, about 40 seconds towards the maximum, easing; out: back within a few seconds
+        z.s=z.over?Math.min(MAX,z.s+(MAX-z.s)*dt*.045+dt*.006):Math.max(1,z.s+(1-z.s)*dt*1.4-dt*.02);
+        z.px+=(z.tx-z.px)*Math.min(1,dt*3);z.py+=(z.ty-z.py)*Math.min(1,dt*3);
+        const w=W/z.s,h=H/z.s,x=z.px*(W-w),y=z.py*(H-h);
+        svg.setAttribute('viewBox',fx(x)+' '+fx(y)+' '+fx(w)+' '+fx(h));z.view={x,y,w,h,k:1/z.s};
+        // Robots grow half as much as the circles: on screen 1+(s-1)/2 times, so each is scaled back around its own spot
+        z.bot=(1+(z.s-1)*.5)/z.s;
+        for(const g of svg.querySelectorAll('.rpc-bot-zoomfix')){const bx=g.dataset.x,by=g.dataset.y;g.setAttribute('transform',z.bot<.999?'translate('+bx+' '+by+') scale('+z.bot.toFixed(4)+') translate('+(-bx)+' '+(-by)+')':'');}
+        svg.classList.toggle('is-zoomed',z.s>1.01);
+    };
+    requestAnimationFrame(step);
+}
+const BOT_RETIRE_SECONDS=2.6,BOT_RETIRE_DISTANCE=420;
 function botAnimationPosition(state,geometry,reduced){
     if(state.phase==='RETIRING'){
-        const progress=Math.min(1,state.elapsed/.5),distance=70*.5*(progress-progress*progress/2);
+        // Fly away from the centre: slow at first, then faster (easeInQuad), fading out on the way
+        const progress=Math.min(1,state.elapsed/BOT_RETIRE_SECONDS),distance=BOT_RETIRE_DISTANCE*progress*progress;
         return {x:state.retireX+state.retireDx*distance,y:state.retireY+state.retireDy*distance};
     }
     const target=orbitPoint(geometry.cx,geometry.cy,geometry.innerR,state.initialAngle);
@@ -1200,7 +1235,7 @@ function createBotAnimationEngine(root){
                 }
                 nextSvg.append(previous.node);nextBindings.set(id,previous);
             }
-            svg=nextSvg;bindings=nextBindings;geometry=nextGeometry;
+            svg=nextSvg;bindings=nextBindings;geometry=nextGeometry;engine.bound=true;
             if(!raf&&!reduced&&typeof requestAnimationFrame==='function')raf=requestAnimationFrame(frame);
             apply();
         },
@@ -1226,8 +1261,8 @@ function createBotAnimationEngine(root){
         for(const [id,s] of states){
             const b=bindings.get(id);if(!b){states.delete(id);continue;}
             if(s.phase==='RETIRING'){
-                s.elapsed+=dt;s.opacity=Math.max(0,1-s.elapsed/.5);s.impact=0;
-                if(s.elapsed>=.5){b.node.remove();b.impact?.remove();states.delete(id);bindings.delete(id);}
+                s.elapsed+=dt;s.opacity=Math.max(0,1-s.elapsed/BOT_RETIRE_SECONDS);s.impact=0;
+                if(s.elapsed>=BOT_RETIRE_SECONDS){b.node.remove();b.impact?.remove();states.delete(id);bindings.delete(id);}
                 continue;
             }
             if(s.phase==='SPAWNING'){
@@ -1309,7 +1344,8 @@ function createBotAnimationEngine(root){
             const b=bindings.get(id);if(!b)continue;
             if(reduced){s.radius=s.nextPhase==='HOSTILE_LOOP'?geometry.outerR+s.size*.58:geometry.innerR;s.opacity=1;}
             const p=botAnimationPosition(s,geometry,reduced);
-            b.node.setAttribute('transform','translate('+fx(p.x)+' '+fx(p.y)+')');
+            const zb=root._rpcBotZoom&&root._rpcBotZoom.bot<.999?root._rpcBotZoom.bot:1;
+            b.node.setAttribute('transform','translate('+fx(p.x)+' '+fx(p.y)+')'+(zb<1?' scale('+zb.toFixed(4)+')':''));
             b.node.style.opacity=s.opacity===undefined?1:String(s.opacity);
             b.node.style.visibility=!reduced&&s.phase==='SPAWNING'?'hidden':'visible';
             b.node.dataset.animationState=s.phase;
@@ -1317,25 +1353,46 @@ function createBotAnimationEngine(root){
             const wig=b.node.querySelector('.rpc-bot-wiggle');
             if(wig){const bob=reduced?0:Math.sin((nowTime()/220)+(s.phase==='WALKING'?s.angle:0))*0.9,scale=Math.max(6,Math.min(22,s.size||12))/12;wig.setAttribute('transform','translate(0 '+fx(bob)+') scale('+fx(scale)+')');}
         }
-        // Find the closest currently visible character in this exact category each frame.
+        // Find the closest currently visible character in this exact category each frame. While zoomed in, a label keeps
+        // its place and size on screen (at the edge of the view) and only shows while one of its robots is in view.
+        const zv=root._rpcBotZoom&&root._rpcBotZoom.view&&root._rpcBotZoom.view.k<.995?root._rpcBotZoom.view:null;
+        const vx=zv?zv.x:0,vy=zv?zv.y:0,vk=zv?zv.k:1,vw=760*vk,vh=600*vk;
         for(const label of labels){
             let target=null,best=Infinity;
+            const P=label.place,lx=vx+label.x*vk,ly=vy+label.y*vk;
+            if(label.card&&P)label.card.setAttribute('transform',zv?'translate('+fx(vx)+' '+fx(vy)+') scale('+vk.toFixed(4)+') translate('+fx(P.dx)+' '+fx(P.dy)+')':'translate('+fx(P.dx)+' '+fx(P.dy)+')');
             for(const [id,state] of states){
                 if(state.category!==label.key||!id.startsWith(label.ring+':')||state.opacity===0||state.phase==='RETIRING')continue;
                 const p=botAnimationPosition(state,geometry,reduced);
-                if(p.x<0||p.x>760||p.y<0||p.y>600)continue;
-                const distance=Math.hypot(p.x-label.x,p.y-label.y);
+                if(p.x<vx||p.x>vx+vw||p.y<vy||p.y>vy+vh)continue;
+                const distance=Math.hypot(p.x-lx,p.y-ly);
                 if(distance<best){best=distance;target={id,p,size:state.size};}
             }
             label.line.style.visibility=target?'visible':'hidden';
+            if(label.card){const show=!zv||!!target;label.card.style.visibility=show?'visible':'hidden';label.card.style.pointerEvents=show?'':'none';}
+            if(label.marker){label.marker.setAttribute('markerWidth',fx(7*vk));label.marker.setAttribute('markerHeight',fx(7*vk));}
             if(!target)continue;
-            const dx=target.p.x-label.x,dy=target.p.y-label.y,length=Math.hypot(dx,dy)||1;
-            const tx=target.p.x-dx/length*(target.size*.65+3),ty=target.p.y-dy/length*(target.size*.65+3);
-            label.line.setAttribute('points',fx(label.x)+','+fx(label.y)+' '+fx(label.x+(label.right?-12:12))+','+fx(label.y)+' '+fx(tx)+','+fx(ty));
+            // The line leaves the label from the middle of the side nearest to its robot: left, right, top or bottom
+            const b0=label.box||{x:label.x-(label.right?0:168),y:label.y-30,w:168,h:60},box={x:vx+b0.x*vk,y:vy+b0.y*vk,w:b0.w*vk,h:b0.h*vk},off=12*vk;
+            const sides=[[box.x,box.y+box.h/2,-1,0],[box.x+box.w,box.y+box.h/2,1,0],[box.x+box.w/2,box.y,0,-1],[box.x+box.w/2,box.y+box.h,0,1]];
+            let side=sides[0],sideBest=Infinity;
+            for(const sd of sides){const d=Math.hypot(target.p.x-(sd[0]+sd[2]*off),target.p.y-(sd[1]+sd[3]*off));if(d<sideBest){sideBest=d;side=sd;}}
+            const ex=side[0]+side[2]*off,ey=side[1]+side[3]*off;
+            const dx=target.p.x-ex,dy=target.p.y-ey,length=Math.hypot(dx,dy)||1;
+            const zb=root._rpcBotZoom&&root._rpcBotZoom.bot<.999?root._rpcBotZoom.bot:1,reach=target.size*.65*zb+3*vk;
+            const tx=target.p.x-dx/length*reach,ty=target.p.y-dy/length*reach;
+            label.line.setAttribute('points',fx(side[0])+','+fx(side[1])+' '+fx(ex)+','+fx(ey)+' '+fx(tx)+','+fx(ty));
             label.line.dataset.target=target.id;
         }
     }
     return engine;
+}
+// Visitors land on random places of the top 40% of the inner circle: chosen once per page opening, kept on refresh
+const VISITOR_ARC=Math.PI*2*.4;
+function visitorSpot(root,q,start){
+    const spots=root._rpcVisitorSpots||(root._rpcVisitorSpots=[]);
+    while(spots.length<=q)spots.push(.03+.94*Math.random());
+    return start+spots[q]*VISITOR_ARC;
 }
 function syncBotAnimation(root,svg,pendingHeads,cx,cy,innerR,outerR){
     const engine=root._rpcBotAnimation||(root._rpcBotAnimation=createBotAnimationEngine(root));
@@ -1350,14 +1407,16 @@ function syncBotAnimation(root,svg,pendingHeads,cx,cy,innerR,outerR){
             const angle=h.angle,width=h.ringName==='inner'?14:16;
             const inner=h.ringName==='inner',hostile=!h.g.standby&&h.ringName==='outer';
             const _spawnDist=hostile?(370+Math.random()*80):0;
-            const _sx=h.botKey==='visitors'?(cx+(innerR+360)*Math.cos(angle)):hostile?(cx+_spawnDist*h.cos):-50-Math.random()*210;
-            const _sy=h.botKey==='visitors'?(cy+(innerR+360)*Math.sin(angle)):hostile?(cy+_spawnDist*h.sin):-180+Math.random()*960;
+            // Every robot comes from the side where it lands, straight towards the centre (perpendicular to the circle)
+            const _in=innerR+360+Math.random()*80;
+            const _sx=hostile?(cx+_spawnDist*h.cos):cx+_in*Math.cos(angle);
+            const _sy=hostile?(cy+_spawnDist*h.sin):cy+_in*Math.sin(angle);
             s={id,category:h.botKey,angle,initialAngle:angle,spawnX:_sx,spawnY:_sy,minAngle:Number.isFinite(h.walkMinAngle)?h.walkMinAngle:angle-Math.PI*.6,maxAngle:Number.isFinite(h.walkMaxAngle)?h.walkMaxAngle:angle+Math.PI*.6,
                 radius:hostile?_spawnDist:inner?530:outerR+7,spawnRadius:hostile?_spawnDist:inner?530:outerR+7,
                 innerR,outerR,direction:botJitter(id)>0?1:-1,speed:(.055+Math.abs(botJitter(id+'speed'))*.07),
                 velocity:0,width:Math.max(6,Math.min(22,h.size||12)),height:Math.max(6,Math.min(22,h.size||12)),size:h.size||12,rotation:0,opacity:inner||hostile?0:1,
                 phase:inner||hostile?'SPAWNING':'STATIC',nextPhase:inner?'APPROACHING':hostile?'HOSTILE_LOOP':'STATIC',
-                spawnDelay:hostile?Math.random()*3:.35+Math.random()*3.4,elapsed:0,arrivalSeconds:.85+Math.random()*2.7,approachSeconds:.8+Math.random()*2.2,returnSeconds:.9+Math.random()*1.7,pauseUntil:0,turnUntil:0,lastTurn:0};
+                spawnDelay:engine.bound?Math.random()*1.6:hostile?Math.random()*3:.35+Math.random()*3.4,elapsed:0,arrivalSeconds:.85+Math.random()*2.7,approachSeconds:.8+Math.random()*2.2,returnSeconds:.9+Math.random()*1.7,pauseUntil:0,turnUntil:0,lastTurn:0};
             engine.states.set(id,s);
         }else{s.size=h.size||s.size||12;s.width=s.height=s.size;s.minAngle=h.walkMinAngle;s.maxAngle=h.walkMaxAngle;s.initialAngle=h.angle;s.angle=Math.max(s.minAngle,Math.min(s.maxAngle,s.angle));}
     }
@@ -1425,9 +1484,9 @@ function drawBlockedEvent(svg,event,cx,cy,outerR,index){
     const rotation=30+Math.round(Math.abs(botJitter(event.key+'-rotation'))*90);
     const eventG=mk('g',{class:'rpc-bot-event','data-event-key':event.key,style:'--rpc-event-start-x:'+fx(start.x-hit.x)+'px;--rpc-event-start-y:'+fx(start.y-hit.y)+'px;--rpc-event-return-x:'+fx(ret.x-hit.x+tangent*(-Math.sin(angle)))+'px;--rpc-event-return-y:'+fx(ret.y-hit.y+tangent*Math.cos(angle))+'px;--rpc-event-angle:'+fx(angle*180/Math.PI)+'deg;--rpc-event-rotation:'+rotation+'deg;animation-delay:'+delay+'ms'});
     eventG.append(mk('title',{},tr('Blocked')+' · '+(event.kind||event.group||tr('Bot'))));
-    const character=mk('g',{class:'rpc-bot-event-character'});
-    appendBotCharacter(character,hit.x,hit.y,color,eye,event.group,true);
-    eventG.append(character);
+    const character=mk('g',{class:'rpc-bot-event-character'}),zoomfix=mk('g',{class:'rpc-bot-zoomfix','data-x':fx(hit.x),'data-y':fx(hit.y)});
+    appendBotCharacter(zoomfix,hit.x,hit.y,color,eye,event.group,true);
+    character.append(zoomfix);eventG.append(character);
     svg.append(eventG);
     const impact=mk('g',{class:'rpc-bot-impact','data-event-key':event.key,style:'--rpc-impact-color:'+color+';animation-delay:'+(delay+1000)+'ms'});
     impact.append(mk('path',{d:orbitArcPath(cx,cy,outerR,angle-.11,angle+.11),class:'rpc-bot-impact-arc'}));
@@ -1452,6 +1511,15 @@ function drawBotOrbitDiagram(root,orbitCard,data,b,u,incidents){
     const named=Array.isArray(b.named)?b.named.filter(n=>n&&typeof n==='object'&&Number(n.requests)>0):Array.isArray(b.bots)?b.bots.filter(n=>n&&typeof n==='object'&&Number(n.requests)>0):[];
     const topIps=(Array.isArray(b.top_ips)?b.top_ips:[]).filter(ip=>ip&&typeof ip==='object'&&ip.ip);
     for(const incident of incidents)if(incident&&incident.ip&&!topIps.some(ip=>ip.ip===incident.ip))topIps.push(incident);
+    // One robot is one address. Its kind comes from the last check, else from its latest incident; without either it is
+    // shown under Kind unknown. Its requests: the last check, else the sum of its incidents.
+    const ipKind=new Map(),ipRequests=new Map();
+    for(const ip of topIps){if(ip.kind&&!ip.action)ipKind.set(ip.ip,ip.kind);if(!ip.action)ipRequests.set(ip.ip,Math.max(0,Number(ip.requests)||0));}
+    for(const x of incidents){if(!x||!x.ip)continue;if(x.kind&&!ipKind.has(x.ip))ipKind.set(x.ip,x.kind);}
+    for(const x of incidents){if(!x||!x.ip||ipRequests.has(x.ip)&&topIps.some(t=>t.ip===x.ip&&!t.action))continue;ipRequests.set(x.ip,(ipRequests.get(x.ip)||0)+Math.max(1,Number(x.requests)||1));}
+    const addrGroup=i=>i.ip&&ipKind.has(i.ip)?botGroupKey(ipKind.get(i.ip)):i.action&&(i.group||i.kind||i.rule)?botGroupKey(i.group||i.kind||i.rule):'unknown';
+    const unknownIps=[...new Set(topIps.filter(i=>i.ip&&!isConfirmedBlockedEvent(i)&&addrGroup(i)==='unknown').map(i=>i.ip))];
+    if(unknownIps.length&&!siteGroups.some(g=>g.key==='unknown')){const info=botGroupInfo('unknown');siteGroups.push({key:'unknown',label:tr(info[0]),color:info[1],eye:info[2],requests:unknownIps.reduce((s,ip)=>s+(ipRequests.get(ip)||1),0),bots:unknownIps.length});}
     const standby=!siteGroups.length&&!blk.groups.length&&!blockedEvents.length;
     const innerGroups=siteGroups.slice().sort((a,b)=>(a.key==='visitors'?-1:0)-(b.key==='visitors'?-1:0));
     const eventGroups=new Map();
@@ -1486,9 +1554,11 @@ function drawBotOrbitDiagram(root,orbitCard,data,b,u,incidents){
     }
     const readout=el('p',standby?tr('Waiting for grouped bot counts from the customer API.'):tr('Click or hover any robot head to inspect its group.'),'rpc-bots-readout');
     const balloon=el('div',null,'rpc-bot-hover-balloon');balloon.hidden=true;balloon.setAttribute('role','status');
-    const showBalloon=(detail,ev)=>{
+    const showBalloon=(detail,ev,cc)=>{
         if(!detail){balloon.hidden=true;return;}
-        balloon.textContent=detail;balloon.hidden=false;
+        balloon.textContent='';const originTag=tr('Origin')+': ';
+        String(detail).split('\n').forEach((line,i)=>{if(i)balloon.append(document.createElement('br'));const flag=cc&&line.startsWith(originTag)?flagImg(cc):null;if(flag){balloon.append(originTag,flag,' '+line.slice(originTag.length));}else balloon.append(line);});
+        balloon.hidden=false;
         if(ev&&Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY)){
             const r=orbitCard.getBoundingClientRect();balloon.style.left=Math.max(8,Math.min(r.width-220,ev.clientX-r.left+12))+'px';balloon.style.top=Math.max(8,ev.clientY-r.top-42)+'px';
         }
@@ -1498,22 +1568,42 @@ function drawBotOrbitDiagram(root,orbitCard,data,b,u,incidents){
     const namedByGroup=new Map();
     for(const n of named){const gk=botGroupKey(n.kind||n.group||n.key);const arr=namedByGroup.get(gk)||[];arr.push(n);namedByGroup.set(gk,arr);}
     const leftLabels=[],rightLabels=[],blockedLabels=[],pendingHeads=[];
+    // The API names only some addresses (mostly bots). Groups with requests but no named address, such as visitors, share
+    // the remaining unique addresses of the last check by their requests: those robots are estimates without an address.
+    const namedAddrs=new Set(topIps.filter(i=>i.ip&&!isConfirmedBlockedEvent(i)).map(i=>i.ip)).size;
+    const addrPool=Math.max(0,Math.max(0,Number(b.unique_addresses)||0)-namedAddrs);
+    const hasAddr=g=>topIps.some(i=>i&&i.ip&&!isConfirmedBlockedEvent(i)&&addrGroup(i)===g.key);
+    const noAddrReq=innerGroups.filter(g=>!hasAddr(g)).reduce((t,g)=>t+Math.max(0,Number(g.requests)||0),0);
+    const estAddrs=g=>{const r=Math.max(0,Number(g.requests)||0);if(!r)return 0;return addrPool&&noAddrReq?Math.max(1,Math.round(addrPool*r/noAddrReq)):Math.max(1,Math.round(r/4));};
     const collectRing=(items,ringName,baseR,totalVal,startOffset,isBlocked)=>{
         if(!items.length)return;
-        const stepAngle=(Math.PI*2)/items.length;
+        // Inner ring: the top 40% of the circle belongs to visitors; the other kinds share the remaining 60%
+        const visIdx=ringName==='inner'&&!standby?items.findIndex(g=>g.key==='visitors'):-1;
+        const visStart=-Math.PI/2-VISITOR_ARC/2,visEnd=-Math.PI/2+VISITOR_ARC/2,others=items.length-(visIdx>=0?1:0);
+        const stepAngle=visIdx>=0?(Math.PI*2-VISITOR_ARC)/Math.max(1,others):(Math.PI*2)/items.length;
         const maxClusterArc=isBlocked?stepAngle*baseR:Math.min(stepAngle*0.72*baseR,baseR*1.12);
+        // The other kinds share the rest of the inner ring by their number of robots
+        const spans=new Map();
+        if(visIdx>=0){
+            const headsOf=g=>{const n=new Set(topIps.filter(i=>i&&i.ip&&!isConfirmedBlockedEvent(i)&&addrGroup(i)===g.key).map(i=>i.ip)).size;return Math.max(1,Math.min(60,n||estAddrs(g)));};
+            const weights=items.map((g,i)=>i===visIdx?0:headsOf(g)),totW=weights.reduce((a,c)=>a+c,0)||1;let cum=0;
+            items.forEach((g,i)=>{if(i===visIdx)return;const span=(Math.PI*2-VISITOR_ARC)*weights[i]/totW;spans.set(g.key,[visEnd+cum+span/2,span]);cum+=span;});
+        }
         const countBudget=isBlocked?Math.min(200,totalVal):standby?items.length*6:Math.max(items.length*2,Math.min(72,Math.round(Math.max(16,Math.min(72,totalVal/4)))));
         items.forEach((g,idx)=>{
             const val=isBlocked?g.count:g.requests;
-            const relatedIps=(isBlocked?incidents.filter(i=>isConfirmedBlockedEvent(i)):topIps).filter(i=>i&&i.ip&&(isBlocked||!isConfirmedBlockedEvent(i))&&botGroupKey(i.group||i.kind||i.rule)===g.key);
+            const relatedIps=(isBlocked?incidents.filter(i=>isConfirmedBlockedEvent(i)):topIps).filter(i=>i&&i.ip&&(isBlocked||!isConfirmedBlockedEvent(i))&&(isBlocked?botGroupKey(i.group||i.kind||i.rule):addrGroup(i))===g.key);
             const groupIps=[...new Map(relatedIps.map(i=>[i.ip,i])).values()].sort((a,b)=>a.ip.localeCompare(b.ip));
             const capacity=isBlocked?Math.min(200,val||2):Math.max(2,Math.floor(maxClusterArc/32));
-            const headCount=isBlocked?Math.min(200,val||2):groupIps.length?Math.min(20,groupIps.length):standby?Math.min(6,capacity):Math.max(2,Math.min(capacity,Math.round((val/totalVal)*countBudget)));
+            const est=!isBlocked&&!standby&&!groupIps.length?estAddrs(g):0;
+            const headCount=isBlocked?Math.min(200,val||2):standby?Math.min(6,capacity):Math.min(60,groupIps.length||est);
             const snapKey=ringName+':'+g.key,hadCount=prevHeads.has(snapKey)?prevHeads.get(snapKey):0;
             nextHeads.set(snapKey,headCount);
-            const centerAng=startOffset+idx*stepAngle;
+            const isVis=idx===visIdx;
+            const span=spans.get(g.key),gStep=span?span[1]:stepAngle,gCluster=span?gStep*.86*baseR:maxClusterArc;
+            const centerAng=isVis?-Math.PI/2:span?span[0]:startOffset+idx*stepAngle;
             const fullSpread=isBlocked&&headCount>10;
-            const usedArc=fullSpread?stepAngle*baseR:headCount>1?Math.min(maxClusterArc,(headCount-1)*32):0;
+            const usedArc=fullSpread?stepAngle*baseR:headCount>1?Math.min(gCluster,(headCount-1)*32):0;
             const stepPx=headCount>1&&!fullSpread?usedArc/(headCount-1):0;
             const clusterSpan=usedArc/baseR;
             const groupNamed=(namedByGroup.get(g.key)||[]).sort((x,y)=>Number(y.requests)-Number(x.requests));
@@ -1521,7 +1611,7 @@ function drawBotOrbitDiagram(root,orbitCard,data,b,u,incidents){
             for(let q=0;q<headCount;q++){
                 const t=headCount===1?0:((q/(headCount-1))-0.5);
                 const jitter=botJitter(ringName+':'+g.key+':'+q);
-                const ang=fullSpread?(centerAng-stepAngle/2+(q/headCount)*stepAngle+jitter*0.04):centerAng+t*clusterSpan+jitter*0.018;
+                const ang=isVis?visitorSpot(root,q,visStart):fullSpread?(centerAng-stepAngle/2+(q/headCount)*stepAngle+jitter*0.04):centerAng+t*clusterSpan+jitter*0.018;
                 const r=baseR+jitter*6+(stepPx>0&&stepPx<12?((q%2)?1.6:-1.6):0);
                 if(r>maxR)maxR=r;
                 const cos=Math.cos(ang),sin=Math.sin(ang);
@@ -1532,20 +1622,25 @@ function drawBotOrbitDiagram(root,orbitCard,data,b,u,incidents){
                 const pct=standby?'':(' ('+Math.max(1,Math.round(val*100/totalVal))+'%)');
                 const ringTag=isBlocked?tr('Blocked bots'):tr('Reaching website');
                 const ip=groupIps[q]||null;
-                const origin=ip?((countryFlag(ip.country_code)||'')+' '+(ip.country||ip.country_code||tr('Unknown country'))+(ip.city?' · '+ip.city:'')):'';
+                const origin=ip?((ip.country||(ip.country_code?mapCountryName(String(ip.country_code).toUpperCase()):'')||tr('Unknown country'))+(ip.city?' · '+ip.city:'')):'';
                 const classification=sample&&sample.name?sample.name:g.label;
                 const subcategories=botSubcategoryDetails(b,incidents,g.key,isBlocked);
                 const detail=standby?(g.label+' · '+ringTag+' · '+tr('Awaiting API details')):(g.label+' · '+ringTag+' · '+number(val)+' '+(isBlocked?tr('bots'):tr('requests'))+pct+'\n'+tr('Classification')+': '+classification+(sample?' ('+number(sample.requests)+' '+tr('requests')+')':'')+(subcategories?'\n'+tr('Subcategories')+': '+subcategories:'')+(origin?'\n'+tr('Origin')+': '+origin:''));
+                const estDetail=est&&!isBlocked?(g.label+' · '+ringTag+'\n'+trf('About {n} addresses, {r} requests',{n:number(est),r:number(val)})+'\n'+tr('The API does not give these addresses.')):null;
+                const ipDetail=ip&&!isBlocked?(g.label+' · '+ringTag+'\n'+tr('Address')+': '+ip.ip+'\n'+tr('Origin')+': '+origin+'\n'+tr('Requests')+': '+number(ipRequests.get(ip.ip)||ip.requests||0)+(ip.org?'\n'+tr('Network')+': '+ip.org:'')):null;
                 const isNew=!root._rpcResizeRender&&q>=hadCount;
                 const flyDist=230+(q%5)*20;
-                const sectorHalf=stepAngle*.42;
-                pendingHeads.push({sx,sy,cos,sin,flyDist,isNew,g,ringName,detail,q,idx,isBlocked,botKey:g.key,motion:drift,angle:ang,characterId:ip?ringName+':'+g.key+':ip:'+ip.ip:null,maxSize:groupIps.length?Math.max(7,Math.min(18,maxClusterArc/(headCount+1)*.8)):18,walkMinAngle:centerAng-sectorHalf,walkMaxAngle:centerAng+sectorHalf});
+                const sectorHalf=gStep*.46,walkMin=isVis?visStart:centerAng-sectorHalf,walkMax=isVis?visEnd:centerAng+sectorHalf;
+                pendingHeads.push({sx,sy,cos,sin,flyDist,isNew,g,ringName,detail:ipDetail||estDetail||detail,flag:ip&&!isBlocked?ip.country_code:null,q,idx,isBlocked,botKey:g.key,motion:drift,angle:ang,characterId:ip?ringName+':'+g.key+':ip:'+ip.ip:null,maxSize:isVis?Math.max(7,Math.min(18,VISITOR_ARC*baseR/Math.max(1,headCount)*1.6)):groupIps.length?Math.max(7,Math.min(18,gCluster/(headCount+1)*.8)):18,walkMinAngle:walkMin,walkMaxAngle:walkMax});
             }
-            const mCos=sumCos/headCount,mSin=sumSin/headCount,mAng=Math.atan2(mSin,mCos);
+            const mCos=headCount?sumCos/headCount:Math.cos(centerAng),mSin=headCount?sumSin/headCount:Math.sin(centerAng),mAng=Math.atan2(mSin,mCos);
             const c2=Math.cos(mAng),s2=Math.sin(mAng),isRight=c2>=0;
             const ax=cx+(maxR+10)*c2,ay=cy+(maxR+10)*s2;
-            const target={g,isBlocked,val,totalVal,ax,ay,lx:ax+(isRight?28:-28),y:ay+(s2*24),isRight};
-            (isBlocked?blockedLabels:isRight?rightLabels:leftLabels).push(target);
+            // The requests on a label belong to its robots: the requests of those addresses, else the group's requests of the last check
+            const addrReq=groupIps.reduce((sum,i)=>sum+(ipRequests.get(i.ip)||Math.max(0,Number(i.requests)||0)),0);
+            const target={g,isBlocked,val,addrs:groupIps.length||est,est:!groupIps.length&&est>0,reqs:groupIps.length?addrReq:val,totalVal,ax,ay,lx:ax+(isRight?28:-28),y:ay+(s2*24),isRight};
+            // The label counts all of its type (addresses, or blocked bots); a type with nothing to count gets no label
+            if((isBlocked?Number(val)||0:target.addrs)>0)(isBlocked?blockedLabels:isRight?rightLabels:leftLabels).push(target);
         });
     };
     collectRing(innerGroups,'inner',innerR,innerTotal,-Math.PI/2,false);
@@ -1559,7 +1654,9 @@ function drawBotOrbitDiagram(root,orbitCard,data,b,u,incidents){
         const fly=h.isNew&&!h.isBlocked&&h.ringName!=='inner'?{dx:h.cos*h.flyDist,dy:h.sin*h.flyDist,delay:(inIdx++)*staggerStep}:null;
         const wigDelay=1050+((h.q*370+h.idx*610)%3400);
         h.size=Math.max(7,Math.min(28,Math.round((Math.min(h.maxSize||18,h.ringName==='inner'?Math.max(8,Math.min(22,18*densityScale)):18)+(botGroupInfo(h.botKey)[3]||0))*1.2)));
-        h.node=drawBotHead(svg,h.sx,h.sy,h.g.color,h.g.eye,h.ringName,h.g.standby,fly,wigDelay,h.detail,()=>{readout.textContent=h.detail;},showBalloon,false,h.botKey,h.motion,h.size);
+        h.node=drawBotHead(svg,h.sx,h.sy,h.g.color,h.g.eye,h.ringName,h.g.standby,fly,wigDelay,h.detail,()=>{readout.textContent=h.detail;},(d,ev)=>showBalloon(d,ev,h.flag),false,h.botKey,h.motion,h.size);
+        // A wider, invisible hover area: small visitor figures are easy to hit
+        if(h.node&&!h.isBlocked){const wig=h.node.querySelector('.rpc-bot-wiggle');(wig||h.node).prepend(mk('circle',{cx:0,cy:0,r:wig?16:18,class:'rpc-bot-hit'}));}
     }
     const engine=root._rpcBotAnimation||(root._rpcBotAnimation=createBotAnimationEngine(root));
     for(const event of newBlockedEvents)engine.addEvent(event);
@@ -1586,7 +1683,7 @@ function drawBotOrbitDiagram(root,orbitCard,data,b,u,incidents){
     arrow.append(mk('path',{d:'M0 0 L8 4 L0 8 Z',fill:'context-stroke'}));defs.append(arrow);
     for(const lbl of [...rightLabels,...leftLabels,...blockedLabels]){
         const subcategories=botSubcategoryDetails(b,incidents,lbl.g.key,lbl.isBlocked);
-        const detail=lbl.g.label+' · '+number(lbl.val)+(subcategories?'\n'+tr('Subcategories')+': '+subcategories:'');
+        const detail=lbl.g.label+' · '+(lbl.isBlocked?number(lbl.val):(lbl.est?'~':'')+number(lbl.addrs||0)+' '+tr('addresses')+(lbl.est?' ('+tr('estimated')+')':'')+' · '+number(lbl.reqs)+' '+tr('requests'))+(subcategories?'\n'+tr('Subcategories')+': '+subcategories:'');
         const labelCard=mk('g',{class:'rpc-bots-label',tabindex:0,role:'group','aria-roledescription':tr('Movable label'),'aria-label':detail});
         labelCard.append(mk('title',{},detail));
         labelCard.addEventListener('mouseenter',ev=>showBalloon(detail,ev));labelCard.addEventListener('mouseleave',()=>showBalloon(null));
@@ -1600,19 +1697,19 @@ function drawBotOrbitDiagram(root,orbitCard,data,b,u,incidents){
         const categoryColor=lbl.g.color||botGroupInfo(lbl.g.key)[1];
         const leader=mk('polyline',{points:fx(edgeX)+','+fx(ly)+' '+fx(lbl.ax)+','+fx(lbl.ay),class:'rpc-bots-leader',stroke:categoryColor,'marker-end':'url(#'+arrowId+')'});
         labelGroup.append(leader);
-        const binding={line:leader,key:lbl.g.key,ring:lbl.isBlocked?'outer':'inner',x:edgeX,y:ly,right:lbl.isRight};
+        const binding={line:leader,card:labelCard,marker:arrow,place:{dx:0,dy:0},key:lbl.g.key,ring:lbl.isBlocked?'outer':'inner',x:edgeX,y:ly,right:lbl.isRight,box:{x:cardX,y:ly-cardH/2,w:cardW,h:cardH}};
         labelBindings.push(binding);
         const moveTo=(x,y,persist=true)=>{
             position={x:Math.max(4,Math.min(756-cardW,x)),y:Math.max(cardH/2+4,Math.min(596-cardH/2,y))};
-            labelCard.setAttribute('transform','translate('+fx(position.x-cardX)+' '+fx(position.y-ly)+')');
-            binding.right=position.x+cardW/2>=cx;binding.x=position.x+(binding.right?0:cardW);binding.y=position.y;
+            binding.place={dx:position.x-cardX,dy:position.y-ly};labelCard.setAttribute('transform','translate('+fx(position.x-cardX)+' '+fx(position.y-ly)+')');
+            binding.right=position.x+cardW/2>=cx;binding.x=position.x+(binding.right?0:cardW);binding.y=position.y;binding.box={x:position.x,y:position.y-cardH/2,w:cardW,h:cardH};
             if(persist){labelPositions.set(positionKey,{...position});savePositions();}
             engine.setLabels(labelBindings);
         };
         const pointerPosition=ev=>{const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());};
         let drag=null;
         labelCard.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;const p=pointerPosition(ev);drag={id:ev.pointerId,start:p,origin:{...position}};labelCard.setPointerCapture(ev.pointerId);labelCard.classList.add('is-dragging');showBalloon(null);ev.preventDefault();});
-        labelCard.addEventListener('pointermove',ev=>{if(!drag||drag.id!==ev.pointerId)return;const p=pointerPosition(ev);moveTo(drag.origin.x+p.x-drag.start.x,drag.origin.y+p.y-drag.start.y);ev.preventDefault();});
+        labelCard.addEventListener('pointermove',ev=>{if(!drag||drag.id!==ev.pointerId)return;const p=pointerPosition(ev),zk=root._rpcBotZoom&&root._rpcBotZoom.view?root._rpcBotZoom.view.k:1;moveTo(drag.origin.x+(p.x-drag.start.x)/zk,drag.origin.y+(p.y-drag.start.y)/zk);ev.preventDefault();});
         const endDrag=()=>{drag=null;labelCard.classList.remove('is-dragging');};
         labelCard.addEventListener('pointerup',endDrag);labelCard.addEventListener('pointercancel',endDrag);labelCard.addEventListener('lostpointercapture',endDrag);
         labelCard.addEventListener('keydown',ev=>{const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];if(!delta)return;ev.preventDefault();const step=ev.shiftKey?12:3;moveTo(position.x+delta[0]*step,position.y+delta[1]*step);});
@@ -1624,21 +1721,28 @@ function drawBotOrbitDiagram(root,orbitCard,data,b,u,incidents){
         const ringTag=lbl.isBlocked?tr('Blocked'):tr('On site');
         const titleY=ly-cardH/2+22;
         titleLines.forEach((text,index)=>labelCard.append(mk('text',{x:fx(tx),y:fx(titleY+index*18),'text-anchor':anchor,style:lbl.isBlocked?'fill:#ffffff':'',class:'rpc-bots-orbit-label'+(lbl.g.standby?' is-standby':'')},text)));
-        labelCard.append(mk('text',{x:fx(tx),y:fx(titleY+titleLines.length*18+2),'text-anchor':anchor,style:lbl.isBlocked?'fill:#e2d5ff':'',class:'rpc-bots-orbit-sub'},ringTag+(lbl.g.standby?'':' · '+pct)));
-        labelCard.append(mk('text',{x:fx(cardX+cardW-10),y:fx(ly-cardH/2+16),'text-anchor':'end',style:'fill:'+(lbl.isBlocked?'#e2d5ff':categoryColor)+';font-size:14px;font-weight:700;font-variant-numeric:tabular-nums'},number(lbl.val)));
+        labelCard.append(mk('text',{x:fx(tx),y:fx(titleY+titleLines.length*18+2),'text-anchor':anchor,style:lbl.isBlocked?'fill:#e2d5ff':'',class:'rpc-bots-orbit-sub'},ringTag+(lbl.g.standby?'':lbl.isBlocked?' · '+pct:' · '+number(lbl.reqs)+' '+tr('requests'))));
+        labelCard.append(mk('text',{x:fx(cardX+cardW-10),y:fx(ly-cardH/2+16),'text-anchor':'end',style:'fill:'+(lbl.isBlocked?'#e2d5ff':categoryColor)+';font-size:14px;font-weight:700;font-variant-numeric:tabular-nums'},lbl.isBlocked?number(lbl.val):(lbl.est?'~':'')+number(lbl.addrs||0)));
         const saved=labelPositions.get(positionKey);if(saved)moveTo(saved.x,saved.y,false);
         labelGroup.append(labelCard);
     }
     svg.append(labelGroup);
     engine.setLabels(labelBindings);
     const guide=el('div',null,'rpc-bots-character-guide');
-    for(const [kind,title,description] of [['good','Good bots','Enter and stay in their own inner arc'],['human','Humans','Enter and stay in their own inner arc'],['bad','Bad bots','Bounce back at the outer shield']]){
-        const item=el('div',null,'rpc-bots-character-key is-'+kind),icon=overviewMixIcon(kind);
-        item.append(icon,el('strong',tr(title)),el('span',tr(description)));guide.append(item);
+    // What each kind of visitor does
+    const GUIDE=[
+        ['good','Good bots',['Search engine crawling (Google, Bing)','AI search engines and assistants fetching content','Website and uptime monitoring','Link previews on social media','SEO and marketing tools'],'Enter and stay in their own inner arc'],
+        ['human','Humans',['Visitors in a normal browser','Customers, readers and you yourself'],'Enter and stay in their own inner arc'],
+        ['bad','Bad bots',['Password guessing on login pages','Vulnerability scanning and attack tools','Scraping while pretending to be a browser','Comment, form and SEO spam','Overloading the website (DDoS)'],'Bounce back at the outer shield']];
+    for(const [kind,title,does] of GUIDE){
+        const item=el('div',null,'rpc-bots-character-key is-'+kind),icon=overviewMixIcon(kind),list=el('ul',null,'rpc-bots-character-does');
+        for(const d of does)list.append(el('li',tr(d)));
+        item.append(icon,el('strong',tr(title)+':'),list);guide.append(item);
     }
     orbitCard.append(guide);
     const ringLegend=el('div',null,'rpc-bots-ring-legend');
     ringLegend.append(el('span',tr('Inner circle: bots reaching the website'),'rpc-bots-ring-pill'),el('span',tr('Outer circle: blocked bots'),'rpc-bots-ring-pill is-outer'));
+    botZoom(root,svg);
     orbitCard.append(svg,balloon,ringLegend,el('p',tr('Drag labels to reposition them. Use arrow keys when a label is focused.'),'rpc-bots-label-help'),readout);
     if(standby){
         const note=el('div',null,'rpc-wp-coverage-note');
@@ -1691,111 +1795,299 @@ function drawBlockedPanel(sideCard,b,incidents){
     }
     sideCard.append(el('p',tr('Read-only overview. Bot blocking rules are managed centrally in RootPatrol.'),'rpc-muted rpc-bots-readonly-note'));
 }
-function normalizeGeoRows(node){
-    const raw=node&&typeof node==='object'?(node.countries||node.cc||node):null;
-    const rows=[];
-    if(Array.isArray(raw)){
-        for(const r of raw){if(!r||typeof r!=='object')continue;const cc=String(r.cc||r.country||'').toUpperCase();const v=Number(r.requests??r.bots??r.count??0);if(/^[A-Z]{2}$/.test(cc)&&v>0)rows.push({cc,v,bots:Number(r.bots)||0,groups:r.groups||{}});}
-    }else if(raw&&typeof raw==='object'){
-        for(const [k,x] of Object.entries(raw)){
-            const cc=String(k).toUpperCase();if(!/^[A-Z]{2}$/.test(cc))continue;
-            const v=Array.isArray(x)?Number(x[0]||0):(typeof x==='object'&&x?Number(x.requests??x.req??x.bots??x.count??0):Number(x||0));
-            const bots=Array.isArray(x)?Number(x[1]||0):(typeof x==='object'&&x?Number(x.bots??x.ips??0):0);
-            const groups=typeof x==='object'&&x&&x.groups&&typeof x.groups==='object'?x.groups:{};
-            if(v>0)rows.push({cc,v,bots,groups});
-        }
+// ── World map: the map of RootPatrol → Bot protection → Overview (rpbMaps), drawn for this website only ──
+// Bots origin: one 2 px arc per request, from a random place inside its country to the server, colored by the kind of
+// bot (the colors of the bot groups on this page: purple bad bots, green good bots, blue visitors and other).
+// Blocked: arcs shrink back to their country, then a blinking circle per country sized by its blocked addresses.
+// Data: bot_protection.top_ips (country_code) and recent_incidents of the last 24 hours, for this website only.
+const MAP_CONT_NAMES={EU:'Europe',NA:'North America',SA:'South America',AS:'Asia',AF:'Africa',OC:'Oceania'};
+const MAP={tab:'in',zoom:{z:1,cx:380,cy:178,preset:'world'},origins:new Map(),b:null};
+const MAP_MAX_ARCS=400;
+try{const t=window.localStorage.getItem('rpc-map-tab');if(t==='in'||t==='blk')MAP.tab=t;}catch(e){}
+const trf=(s,vals)=>tr(s).replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(vals,k)?String(vals[k]):m);
+const mapNames=(()=>{try{return new Intl.DisplayNames([cfg.locale||'en','en'],{type:'region'});}catch(e){return null;}})();
+function mapCountryName(cc){try{return mapNames&&mapNames.of(cc)||cc;}catch(e){return cc;}}
+function mapGroupOf(kind){return kind?botGroupKey(kind):'unknown';}
+// The same aggregation as RootPatrol (RpBotProtection geo): per address the requests and incidents of the last 24 hours,
+// the busiest addresses of the last check; per country the addresses, requests, incidents and kinds of bot
+function mapSiteGeo(b){
+    const geo=b&&b.geo&&typeof b.geo==='object'?b.geo:{},server=String(geo.server||'').toUpperCase();
+    const cut=Math.floor(Date.now()/1000)-86400,ccOf=new Map(),kindOf=new Map(),byIp=new Map(),countryKinds={};
+    const tops=(Array.isArray(b&&b.top_ips)?b.top_ips:[]).filter(a=>a&&typeof a.ip==='string'&&a.ip);
+    for(const a of tops){const cc=String(a.country_code||'').toUpperCase();if(/^[A-Z]{2}$/.test(cc))ccOf.set(a.ip,cc);if(a.kind)kindOf.set(a.ip,a.kind);}
+    // map_incidents: every incident address of the last 24 hours, each once (newer RootPatrol); else the 30 newest incidents
+    const incSrc=Array.isArray(b&&b.map_incidents)?b.map_incidents:(Array.isArray(b&&b.recent_incidents)?b.recent_incidents:[]);
+    const incidents=incSrc.filter(x=>x&&typeof x==='object'&&(Number(x.at)||0)>=cut&&x.action!=='skipped');
+    for(const x of incidents){
+        if(typeof x.ip!=='string'||!x.ip)continue;
+        const e=byIp.get(x.ip)||{req:0,inc:0};e.req+=Math.max(1,Number(x.requests)||1);e.inc++;byIp.set(x.ip,e);
+        if(x.kind&&!kindOf.has(x.ip))kindOf.set(x.ip,x.kind);
+        const xcc=String(x.country_code||'').toUpperCase();if(/^[A-Z]{2}$/.test(xcc)&&!ccOf.has(x.ip))ccOf.set(x.ip,xcc);
     }
-    return rows.sort((a,c)=>c.v-a.v);
+    for(const a of tops){const n=Math.max(0,Number(a.requests)||0),e=byIp.get(a.ip)||{req:0,inc:0};e.req=Math.max(e.req,n);byIp.set(a.ip,e);}
+    // Each address counts all its requests under its kind of bot: from the last check, else from its latest incident
+    for(const [ip,e] of byIp){const cc=ccOf.get(ip);if(!cc||!e.req)continue;const g=mapGroupOf(kindOf.get(ip));(countryKinds[cc]||(countryKinds[cc]={}))[g]=(countryKinds[cc][g]||0)+e.req;}
+    const incoming={},addrs={};
+    for(const [ip,e] of byIp){const cc=ccOf.get(ip);if(!cc)continue;const r=incoming[cc]||(incoming[cc]={req:0,inc:0,ips:0});r.req+=e.req;r.inc+=e.inc;r.ips++;
+        if(e.req>0)(addrs[cc]||(addrs[cc]=[])).push({ip,req:e.req,group:mapGroupOf(kindOf.get(ip))});}
+    for(const cc of Object.keys(incoming))incoming[cc].groups=countryKinds[cc]||{};
+    let noCc=0;for(const [ip,e] of byIp)if(!ccOf.has(ip)&&e.req>0)noCc++;
+    const blocked={},banned=new Set();
+    for(const x of incidents){
+        if(x.action!=='banned'||typeof x.ip!=='string'||!x.ip)continue;
+        const cc=ccOf.get(x.ip);if(!cc)continue;
+        const r=blocked[cc]||(blocked[cc]={bans:0,attempts:0});if(!banned.has(x.ip)){banned.add(x.ip);r.bans++;}r.attempts+=Math.max(0,Number(x.requests)||0);
+    }
+    return {server:/^[A-Z]{2}$/.test(server)?server:'NL',incoming,blocked,addrs,noCc};
 }
-function dominantOriginColor(groups){
-    let best=null,bestV=0;
-    for(const [k,v] of Object.entries(groups||{})){const n=Number(v)||0;if(n>bestV){bestV=n;best=k;}}
-    return best?botGroupInfo(best)[1]:'#dc2626';
-}
-function drawWorldMapCard(container,opts){
-    const cardEl=el('section',null,'rpc-card rpc-wm-card'+(opts.compact?' is-compact':''));
-    container.append(cardEl);
-    const head=el('div',null,'rpc-card-head');
-    const titleWrap=el('div',null,'rpc-wm-title-wrap');
-    titleWrap.append(el('h2',tr(opts.title)));
-    if(opts.liveBadge){const lv=el('span',null,'rpc-wm-live-pill');lv.append(el('i'),document.createTextNode(tr('Live · 2 min refresh')));titleWrap.append(lv);}
-    head.append(titleWrap);
-    if(opts.subRight)head.append(el('span',opts.subRight,'rpc-muted'));
-    cardEl.append(head);
-    if(opts.subtitle)cardEl.append(el('p',tr(opts.subtitle),'rpc-wm-sub'));
-    const paths=typeof RPB_WORLD_PATHS==='object'&&RPB_WORLD_PATHS?RPB_WORLD_PATHS:null;
+function mapServerFocus(srvCc,mode){
+    const paths=typeof RPB_WORLD_PATHS==='object'&&RPB_WORLD_PATHS?RPB_WORLD_PATHS:{};
     const pts=typeof RPB_WORLD_PTS==='object'&&RPB_WORLD_PTS?RPB_WORLD_PTS:{};
-    const lakes=typeof RPB_WORLD_LAKES==='string'?RPB_WORLD_LAKES:'';
-    const rows=normalizeGeoRows(opts.geo),srvCc=String(opts.serverCc||'NL').toUpperCase();
-    const coord=cc=>{
-        const p=paths&&paths[cc],pt=pts[cc],x=p?p[1]:pt&&pt[0],y=p?p[2]:pt&&pt[1];
-        return Number.isFinite(Number(x))&&Number.isFinite(Number(y))?[Number(x),Number(y),p?Number(p[3])||0:0]:null;
-    };
-    const srvPt=coord(srvCc)||coord('NL')||[381.1,68.3,22];
-    const [tx,ty]=srvPt;
+    const conts=typeof RPB_WORLD_CONTS==='object'&&RPB_WORLD_CONTS?RPB_WORLD_CONTS:{EU:[396,68,4.2]};
+    const info=paths[srvCc],pt=pts[srvCc],cont=(info&&info[4])||(pt&&pt[2])||'EU';
+    if(mode==='continent'){const cv=conts[cont]||[396,68,4.2];return {cx:cv[0],cy:cv[1],z:cv[2],preset:'continent',cont};}
+    if(mode==='country'){
+        const cx=info?info[1]:(pt?pt[0]:381.1),cy=info?info[2]:(pt?pt[1]:68.3),bw=info?(info[5]||6):4,bh=info?(info[6]||4):3;
+        const z=Math.max(3.2,Math.min(14,+(Math.min(760/(bw*4.4),356/(bh*4.4))).toFixed(2)));
+        return {cx,cy,z,preset:'country',cont};
+    }
+    return {cx:380,cy:178,z:1,preset:'world',cont};
+}
+// Country names stay 12 px on screen at every zoom; a blocked circle keeps its pixel size (data-d)
+function mapFonts(root){
+    if(!root||!root.querySelectorAll)return;
+    for(const svg of root.querySelectorAll('svg.rpc-map-svg')){
+        const vb=svg.viewBox&&svg.viewBox.baseVal,box=svg.getBoundingClientRect(),w=box.width;if(!vb||!vb.width||!w)continue;
+        // The drawn scale: the svg keeps its aspect ratio, so the narrower of width and height decides
+        const k=Math.min(w/vb.width,box.height&&vb.height?box.height/vb.height:Infinity);
+        for(const t of svg.querySelectorAll('text.rpc-map-lbl')){t.style.fontSize=(12/k).toFixed(3)+'px';t.style.strokeWidth=(2.6/k).toFixed(3)+'px';}
+        for(const c of svg.querySelectorAll('circle[data-d]'))c.setAttribute('r',(parseFloat(c.dataset.d)/2/k).toFixed(3));
+    }
+}
+// Bots origin: one arc per request, grouped per address (each address has its kind of bot, or Kind unknown).
+// Above MAP_MAX_ARCS the arcs are scaled down, and the subtitle says how many requests one arc stands for.
+function mapRequestArcs(rows,addrs){
+    // One arc per bot (address); above MAP_MAX_ARCS addresses only every per-th address of a country gets an arc
+    const total=rows.reduce((s,r)=>s+(addrs[r.cc]||[]).length,0),per=Math.max(1,Math.ceil(total/MAP_MAX_ARCS)),out=[];
+    for(const r of rows)(addrs[r.cc]||[]).slice().sort((x,y)=>y.req-x.req).forEach((a,i)=>{if(i%per===0)out.push({row:r,ip:a.ip,group:a.group,requests:a.req,n:1});});
+    return {per,arcs:out};
+}
+// The mainland of a country: the largest part of its shape (the contiguous United States, not Alaska or Hawaii).
+// Each part is measured once as a temporary path: its area from 60 points along its outline.
+function mapMainland(landPath){
+    if(!landPath)return null;
+    if(landPath._rpcMain!==undefined)return landPath._rpcMain;
+    let best=null,bestArea=0;
+    try{
+        for(const part of String(landPath.getAttribute('d')||'').split(/(?=M)/).filter(Boolean)){
+            const tmp=mk('path',{d:part,fill:'none',stroke:'none'});landPath.parentNode.append(tmp);
+            const len=tmp.getTotalLength();let area=0;
+            if(len>0){const pts=[];for(let i=0;i<60;i++){const q=tmp.getPointAtLength(len*i/60);pts.push([q.x,q.y]);}for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length];area+=a[0]*c[1]-c[0]*a[1];}area=Math.abs(area)/2;}
+            tmp.remove();
+            if(area>bestArea){bestArea=area;best=part;}
+        }
+    }catch(e){best=null;}
+    landPath._rpcMain=best;return best;
+}
+// Random places inside a country's mainland, kept per country so a refresh does not move the arcs
+function mapOrigins(cc,landPath,count,fallback){
+    const list=MAP.origins.get(cc)||[];
+    if(list.length<count){
+        const main=mapMainland(landPath),shape=main&&landPath?mk('path',{d:main,fill:'none',stroke:'none'}):landPath;
+        if(shape&&shape!==landPath)landPath.parentNode.append(shape);
+        let box=null;try{box=shape&&shape.getBBox();}catch(e){}
+        const inside=(x,y)=>{try{return !!(shape&&shape.isPointInFill&&shape.isPointInFill(new DOMPoint(x,y)));}catch(e){return false;}};
+        while(list.length<count){
+            let p=null;
+            if(box&&box.width&&box.height)for(let i=0;i<60&&!p;i++){const x=box.x+Math.random()*box.width,y=box.y+Math.random()*box.height;if(inside(x,y))p=[x,y];}
+            if(!p)p=[fallback[0]+(Math.random()-.5)*1.5,fallback[1]+(Math.random()-.5)*1.5];
+            list.push({x:p[0],y:p[1],lift:.8+Math.random()*.45,side:Math.random()-.5,dur:1.8+Math.random()*1.6,delay:-Math.random()*3.4});
+        }
+        if(shape&&shape!==landPath)shape.remove();
+        MAP.origins.set(cc,list);
+    }
+    return list;
+}
+function mapDrawRequests(section,rows,srvPt,tipFor,inv,landByCc,coord){
+    const layer=section.querySelector('.rpc-map-reqs');if(!layer)return null;
+    const {per,arcs}=mapRequestArcs(rows,MAP.addrs||{}),[tx,ty]=srvPt,used=new Map(),groups=new Map();
+    for(const a of arcs){
+        const c=coord(a.row.cc);if(!c)continue;
+        const start=used.get(a.row.cc)||0,origins=mapOrigins(a.row.cc,landByCc.get(a.row.cc),start+a.n,c);used.set(a.row.cc,start+a.n);
+        const col=botGroupInfo(a.group)[1],tip=[{title:mapCountryName(a.row.cc),flag:a.row.cc},{text:tr('Address')+':',value:a.ip},{color:col,text:tr(botGroupInfo(a.group)[0])+':',value:number(a.requests)+' '+tr('requests')}];
+        groups.set(a.group,(groups.get(a.group)||0)+per);
+        for(let i=start;i<start+a.n;i++){
+            const o=origins[i],dist=Math.hypot(tx-o.x,ty-o.y);let d;
+            if(dist<8){const h=(18+o.lift*14)*inv,w=(10+o.side*16)*inv;d='M'+o.x.toFixed(2)+','+o.y.toFixed(2)+' C'+(o.x-w).toFixed(2)+','+(o.y-h).toFixed(2)+' '+(tx+w).toFixed(2)+','+(ty-h).toFixed(2)+' '+tx.toFixed(2)+','+ty.toFixed(2);}
+            else{const mx=(o.x+tx)/2+o.side*dist*.12,my=Math.max(4,Math.min(o.y,ty)-(dist*.26+14*inv)*o.lift);d='M'+o.x.toFixed(2)+','+o.y.toFixed(2)+' Q'+mx.toFixed(2)+','+my.toFixed(2)+' '+tx.toFixed(2)+','+ty.toFixed(2);}
+            const g=mapTipFor(mk('g',{class:'rpc-map-req'}),tip);
+            const jet=mk('path',{class:'rpc-map-req-jet',d,stroke:col,pathLength:1});jet.style.animationDuration=o.dur.toFixed(2)+'s';jet.style.animationDelay=o.delay.toFixed(2)+'s';
+            g.append(mk('path',{class:'rpc-map-req-arc',d,stroke:col}),jet,mk('path',{class:'rpc-map-req-hit',d}));layer.append(g);
+        }
+    }
+    return {per,groups};
+}
+function mapTipBox(lines){
+    const box=el('div');
+    for(const l of lines){const line=el('div');if(l.title){const f=l.flag?flagImg(l.flag):null;if(f)line.append(f,' ');line.append(el('b',l.title));}else{if(l.color){const i=el('i');i.style.background=l.color;line.append(i);}line.append(document.createTextNode(l.text+(l.value!==undefined?' ':'')));if(l.value!==undefined)line.append(el('b',l.value));}box.append(line);}
+    return box;
+}
+function mapTipFor(node,lines){node._rpcTip=lines;node.setAttribute('data-tip','');return node;}
+function drawBotMap(container,b,before){
+    MAP.b=b;
+    const g=mapSiteGeo(b),srvCc=g.server,kind=MAP.tab==='blk'?'blk':'in';MAP.addrs=g.addrs;
+    const incRows=Object.entries(g.incoming).map(([cc,x])=>({cc,v:+(x.req||0),inc:+(x.inc||0),ips:+(x.ips||0),groups:x.groups||{}})).filter(r=>r.v>0).sort((a,c)=>c.v-a.v);
+    const blkRows=Object.entries(g.blocked).map(([cc,x])=>({cc,v:+(x.bans||0),att:+(x.attempts||0)})).filter(r=>r.v>0).sort((a,c)=>c.v-a.v);
+    const rows=kind==='blk'?blkRows:incRows;
+    const unitLbl=tr(kind==='blk'?'Blocked addresses':'Requests');
+    const sub=tr(kind==='blk'?'Addresses blocked at this website in recent incidents, by country':'Bots at this website by origin country, one arc per bot');
+    const extraTip=kind==='blk'?(r=>r.att?[{text:trf('{n} recorded attempts',{n:number(r.att)})}]:[]):(r=>[{text:trf('{ips} addresses · {inc} incidents',{ips:number(r.ips),inc:number(r.inc)})}]);
+    const vwState=MAP.zoom,W=760,H=356,z=Math.max(1,vwState.z||1),vw=W/z,vh=H/z;
+    const vx=Math.max(0,Math.min(W-vw,vwState.cx-vw/2)),vy=Math.max(0,Math.min(H-vh,vwState.cy-vh/2));
+    vwState.cx=vx+vw/2;vwState.cy=vy+vh/2;
+    const paths=typeof RPB_WORLD_PATHS==='object'&&RPB_WORLD_PATHS?RPB_WORLD_PATHS:{};
+    const pts=typeof RPB_WORLD_PTS==='object'&&RPB_WORLD_PTS?RPB_WORLD_PTS:{};
     const byCc=new Map(rows.map(r=>[r.cc,r])),maxV=Math.max(1,...rows.map(r=>r.v)),totV=rows.reduce((s,r)=>s+r.v,0);
-    const stage=el('div',null,'rpc-wm-stage');
-    const svg=mk('svg',{viewBox:'0 0 760 356',class:'rpc-wm-svg',role:'img','aria-label':tr(opts.title)});
-    const landG=mk('g',{class:'rpc-wm-land-g'});
-    if(paths){
-        for(const [cc,info] of Object.entries(paths)){
-            const r=byCc.get(cc);
-            let cls='rpc-wm-land'+(cc===srvCc?' is-server':'');
-            if(r)cls+=' is-active'+(r.v/maxV>=0.35?' is-hot':'');
-            const pathEl=mk('path',{d:info[0],class:cls,'data-cc':cc});
-            if(r)pathEl.append(mk('title',{},cc+' · '+number(r.v)+' '+tr('requests')+(r.bots?' · '+number(r.bots)+' '+tr('bots'):'')));
-            else if(cc===srvCc)pathEl.append(mk('title',{},tr('Server location')+' ('+srvCc+')'));
-            landG.append(pathEl);
+    const coord=cc=>{
+        const path=paths[cc],point=pts[cc],x=path?path[1]:point&&point[0],y=path?path[2]:point&&point[1];
+        if(x===null||x===undefined||y===null||y===undefined||!Number.isFinite(+x)||!Number.isFinite(+y))return null;
+        const size=path?path[3]:0,continent=path?path[4]:point&&point[2];
+        return [+x,+y,Number.isFinite(+size)?+size:0,continent||'EU'];
+    };
+    const srvPt=coord(srvCc)||coord('NL')||[381.1,68.3,22,'EU'],srvCont=srvPt[3]||'EU';
+    const srvCountryName=mapCountryName(srvCc),srvContName=tr(MAP_CONT_NAMES[srvCont]||srvCont);
+    const srvTip=[{title:trf('This server ({country})',{country:srvCountryName})}];
+    const tipFor=r=>{const pct=totV?(Math.round(1000*r.v/totV)/10).toLocaleString(cfg.locale||undefined)+'%':'0%';return [{title:mapCountryName(r.cc)+' ('+r.cc+')',flag:r.cc},{color:kind==='blk'?'#be123c':'#dc2626',text:unitLbl,value:number(r.v)+' · '+pct}].concat(extraTip(r));};
+    const section=el('section',null,'rpc-card rpc-map-card');
+    // Tabs and zoom regions
+    const top=el('div',null,'rpc-map-toprow'),tabs=el('div',null,'rpc-map-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',tr('World map'));
+    for(const [key,label,count] of [['in','Bots origin',incRows.reduce((s,r)=>s+r.ips,0)],['blk','Blocked',blkRows.reduce((s,r)=>s+r.v,0)]]){
+        const t=el('button',tr(label));t.type='button';t.setAttribute('role','tab');t.dataset.mapTab=key;t.setAttribute('aria-selected',String(kind===key));t.append(el('span',number(count),'cnt'));tabs.append(t);
+    }
+    const tools=el('div',null,'rpc-map-tools'),presets=el('div',null,'rpc-map-presets');presets.setAttribute('role','group');presets.setAttribute('aria-label',tr('Zoom region'));
+    for(const [key,label,title] of [['world',tr('World'),''],['continent',srvContName,trf('Zoom to server continent ({name})',{name:srvContName})],['country',srvCountryName,trf('Zoom to server country ({name})',{name:srvCountryName})]]){
+        const p=el('button',label);p.type='button';p.dataset.mapPreset=key;p.setAttribute('aria-pressed',String(vwState.preset===key));if(title)p.title=title;presets.append(p);
+    }
+    tools.append(presets);top.append(tabs,tools);const subEl=el('div',sub,'rpc-map-sub');section.append(top,subEl);
+    // The map
+    const stage=el('div',null,'rpc-map-stage st-3'+(z>1?' zoomed':''));
+    const svg=mk('svg',{class:'rpc-map-svg',viewBox:vx.toFixed(2)+' '+vy.toFixed(2)+' '+vw.toFixed(2)+' '+vh.toFixed(2),role:'img','aria-label':tr(kind==='blk'?'Blocked':'Bots origin')});
+    const land=mk('g',{class:'m-land'}),landByCc=new Map();
+    for(const [cc,info] of Object.entries(paths)){
+        const r=byCc.get(cc),p=mk('path',{class:'land'+(cc===srvCc?' srv-cc':'')+(r?' act'+(r.v/maxV>=0.35?' hot':''):''),'data-cc':cc,d:info[0]});
+        if(r)mapTipFor(p,tipFor(r));else if(cc===srvCc)mapTipFor(p,srvTip);
+        landByCc.set(cc,p);land.append(p);
+    }
+    svg.append(land);
+    if(typeof RPB_WORLD_LAKES==='string'&&RPB_WORLD_LAKES){const lk=mk('g',{class:'m-lakes'});lk.append(mk('path',{d:RPB_WORLD_LAKES}));svg.append(lk);}
+    const over=mk('g',{class:'m-over'}),labels=mk('g',{class:'m-lbl'}),asc=[...rows].reverse(),inv=1/z,[tx,ty]=srvPt;
+    if(kind==='in')over.append(mk('g',{class:'rpc-map-reqs'}));
+    if(kind==='blk'){
+        const pal=['#be123c','#d97706','#7e22ce','#991b1b'];
+        for(const r of asc){
+            const c=coord(r.cc);if(!c)continue;
+            const [sx,sy]=c,dist=Math.hypot(tx-sx,ty-sy);
+            const strands=Math.max(1,Math.min(6,Math.round(1+5*Math.pow(r.v/maxV,0.55)))),sw=(1.8+1.8*Math.pow(r.v/maxV,0.5)).toFixed(1);
+            for(let s=0;s<strands;s++){
+                const off=(s-(strands-1)/2)*7*Math.pow(inv,0.5),col=pal[s%pal.length];
+                let dPath;
+                if(dist<8){const h=(20+s*4)*Math.pow(inv,0.65);dPath='M'+sx.toFixed(2)+','+sy.toFixed(2)+' C'+(sx-12*inv-s*inv).toFixed(2)+','+(sy-h).toFixed(2)+' '+(tx+12*inv+s*inv).toFixed(2)+','+(ty-h).toFixed(2)+' '+tx.toFixed(2)+','+ty.toFixed(2);}
+                else{const mx=(sx+tx)/2+off*0.25,my=Math.max(6,Math.min(sy,ty)-(dist*0.26+14*inv)-Math.abs(off)*1.1-s*1.8*inv);dPath='M'+sx.toFixed(2)+','+sy.toFixed(2)+' Q'+mx.toFixed(2)+','+my.toFixed(2)+' '+tx.toFixed(2)+','+ty.toFixed(2);}
+                // Each arc starts whole and shrinks back to its country (the path starts there), until no arc is left
+                const arc=mk('path',{class:'arc-shrink',pathLength:1,d:dPath,stroke:col,'stroke-width':(sw*0.7*inv).toFixed(2)});
+                arc.style.animationDelay=(250+s*90+Math.round(Math.random()*400))+'ms';over.append(mapTipFor(arc,tipFor(r)));
+            }
         }
+        // Once the arcs have shrunk away, a circle over each country, sized by its blocked addresses (1 = 5 px, 100 = 70 px across)
+        for(const r of rows){const c=coord(r.cc);if(!c)continue;const dpx=Math.min(70,5+65*(Math.sqrt(Math.max(1,r.v))-1)/9);
+            over.append(mapTipFor(mk('circle',{class:'blk-dot',cx:c[0].toFixed(2),cy:c[1].toFixed(2),r:(dpx/2*inv).toFixed(2),'data-d':dpx.toFixed(1),fill:'#be123c',stroke:'#be123c'}),tipFor(r)));}
     }
-    svg.append(landG);
-    if(lakes){const lkG=mk('g',{class:'rpc-wm-lakes'});lkG.append(mk('path',{d:lakes}));svg.append(lkG);}
-    const arcsG=mk('g',{class:'rpc-wm-arcs'}),lblG=mk('g',{class:'rpc-wm-labels'});
-    const activeArcs=[...rows].slice(0,40).reverse();
-    for(let ai=0;ai<activeArcs.length;ai++){
-        const r=activeArcs[ai];
+    const srvG=mapTipFor(mk('g'),srvTip);
+    srvG.append(mk('circle',{cx:tx.toFixed(2),cy:ty.toFixed(2),r:(5.2*inv).toFixed(2),fill:'#16a34a','fill-opacity':.28}),mk('circle',{cx:tx.toFixed(2),cy:ty.toFixed(2),r:(2.9*inv).toFixed(2),fill:'#15803d',stroke:'#fff','stroke-width':1.5,'vector-effect':'non-scaling-stroke'}));
+    over.append(srvG);
+    const fSize=(10.5*inv).toFixed(2),hStroke=(2.5*inv).toFixed(2),placed=[];
+    const inView=rows.filter(r=>{const c=coord(r.cc);return c&&c[0]>=vx-4&&c[0]<=vx+vw+4&&c[1]>=vy-4&&c[1]<=vy+vh+4;});
+    const lblCands=z>=2.2?inView.slice(0,28):rows.slice(0,16);
+    for(const r of lblCands){
         const c=coord(r.cc);if(!c)continue;
-        const [sx,sy]=c,dist=Math.hypot(tx-sx,ty-sy),col=dominantOriginColor(r.groups);
-        const w=(0.9+2.1*Math.sqrt(r.v/maxV)).toFixed(2);
-        let dPath;
-        if(dist<8)dPath='M'+fx(sx)+','+fx(sy)+' C'+fx(sx-12)+','+fx(sy-24)+' '+fx(tx+12)+','+fx(ty-24)+' '+fx(tx)+','+fx(ty);
-        else{const mx=(sx+tx)/2,my=Math.max(6,Math.min(sy,ty)-(dist*0.26+14));dPath='M'+fx(sx)+','+fx(sy)+' Q'+fx(mx)+','+fx(my)+' '+fx(tx)+','+fx(ty);}
-        const tip=r.cc+' · '+number(r.v)+' '+tr('requests');
-        const bg=mk('path',{d:dPath,class:'rpc-wm-arc-bg',stroke:col,'stroke-width':w});
-        const flow=mk('path',{d:dPath,class:'rpc-wm-arc-flow',stroke:col,'stroke-width':(Number(w)+1.2).toFixed(2)});
-        // Stagger each arc's animation so they don't all pulse in sync (water squirt effect)
-        flow.style.animationDelay='-'+((ai*0.31)%1.3).toFixed(2)+'s';
-        const dot=mk('circle',{cx:fx(sx),cy:fx(sy),r:opts.compact?2.6:3.5,fill:col,class:'rpc-wm-origin-dot'});
-        [bg,flow,dot].forEach(n=>n.append(mk('title',{},tip)));
-        arcsG.append(bg,flow,dot);
+        const full=(c[2]*z>=420)?mapCountryName(r.cc):r.cc,tw=(full.length*5.5+6)*inv,th=11*inv,bx=c[0]-tw/2,by=c[1]-th/2;
+        if(placed.some(p=>bx<p[2]&&bx+tw>p[0]&&by<p[3]&&by+th>p[1]))continue;
+        placed.push([bx,by,bx+tw,by+th]);
+        labels.append(mk('text',{class:'rpc-map-lbl',x:c[0].toFixed(2),y:(c[1]+3.5*inv).toFixed(2),'font-size':fSize,'stroke-width':hStroke,'text-anchor':'middle'},full));
     }
-    svg.append(arcsG);
-    const srvG=mk('g',{class:'rpc-wm-srv'});
-    srvG.append(mk('circle',{cx:fx(tx),cy:fx(ty),r:7,class:'rpc-wm-srv-halo'}),mk('circle',{cx:fx(tx),cy:fx(ty),r:3.4,class:'rpc-wm-srv-dot'}));
-    srvG.append(mk('title',{},tr('Server location')+' ('+srvCc+')'));
-    svg.append(srvG);
-    for(const r of rows.slice(0,opts.compact?6:12)){
-        const c=coord(r.cc);if(!c)continue;
-        lblG.append(mk('text',{x:fx(c[0]),y:fx(c[1]+3.5),'text-anchor':'middle',class:'rpc-wm-lbl'},r.cc));
-    }
-    svg.append(lblG);
-    stage.append(svg);
-    if(!rows.length){
-        const ov=el('div',null,'rpc-wm-empty-overlay');
-        ov.append(el('span',tr(opts.emptyText||'Waiting for bot origin data from the customer API.')));
-        stage.append(ov);
-    }
-    cardEl.append(stage);
+    if(z>=4&&!lblCands.some(r=>r.cc===srvCc))labels.append(mk('text',{class:'rpc-map-lbl',x:tx.toFixed(2),y:(ty-5*inv).toFixed(2),'font-size':fSize,'stroke-width':hStroke,'text-anchor':'middle'},srvCountryName));
+    svg.append(over,labels);stage.append(svg);
+    const zoom=el('div',null,'rpc-map-zoom');
+    for(const [key,label,txt] of [['in','+','Zoom in'],['out','\u2212','Zoom out']]){const zb=el('button',label);zb.type='button';zb.dataset.mapZoom=key;zb.title=tr(txt);zb.setAttribute('aria-label',tr(txt));zoom.append(zb);}
+    stage.append(zoom);section.append(stage);
+    const legend=el('ul',null,'rpc-map-legend');legend.hidden=true;section.append(legend);
+    // The busiest countries
     if(rows.length){
-        const topList=el('ul',null,'rpc-wm-top');
-        for(const r of rows.slice(0,opts.compact?5:8)){
-            const li=el('li');const pct=totV?Math.round(100*r.v/totV)+'%':'';
-            li.append(el('strong',r.cc),el('span',number(r.v)),pct?el('small',pct):null);
-            topList.append(li);
+        const list=el('ul',null,'rpc-map-top');
+        // Bots origin lists bots (addresses) per country, like the arcs; Blocked lists blocked addresses
+        const lv=r=>kind==='in'?r.ips:r.v,totL=rows.reduce((t,r)=>t+lv(r),0);
+        for(const r of rows.slice(0,8)){const li=mapTipFor(el('li'),tipFor(r)),pct=totL?Math.round(100*lv(r)/totL)+'%':'';const fl=flagImg(r.cc);if(fl)li.append(fl);li.append(el('span',mapCountryName(r.cc)),el('b',number(lv(r))));if(pct)li.append(el('small',pct));list.append(li);}
+        if(rows.length>8){const more=el('li',null,'more-cc');more.append(el('small','+'+(rows.length-8)+' '+tr('countries')));list.append(more);}
+        section.append(list);
+    }else section.append(el('div',tr('No country data in this period yet.'),'rpc-map-hint'));
+    const tip=el('div',null,'rpc-map-tip');tip.hidden=true;section.append(tip);
+    bindBotMap(section,stage);
+    if(before)before.replaceWith(section);else container.append(section);
+    // Request arcs need the country shapes in the document (random places inside each country)
+    if(kind==='in'){
+        const drawn=mapDrawRequests(section,rows,srvPt,tipFor,inv,landByCc,coord);
+        if(drawn){
+            if(drawn.per>1)subEl.textContent=sub+' · '+trf('1 arc ≈ {n} bots',{n:number(drawn.per)});
+            for(const [g,n] of [...drawn.groups].sort((a,c)=>c[1]-a[1])){const li=el('li'),sw=el('i');sw.style.background=botGroupInfo(g)[1];li.append(sw,el('span',tr(botGroupInfo(g)[0])),el('b',number(n)));legend.append(li);}
+            legend.hidden=!drawn.groups.size;
         }
-        if(rows.length>(opts.compact?5:8)){const more=el('li',null,'is-more');more.append(el('small','+'+(rows.length-(opts.compact?5:8))+' '+tr('countries')));topList.append(more);}
-        cardEl.append(topList);
+        if(g.noCc){const n=el('div',trf('{n} bots without a known country are not on the map.',{n:number(g.noCc)}),'rpc-map-hint');legend.after(n);}
     }
+    requestAnimationFrame(()=>mapFonts(section));
+    return section;
+}
+function redrawBotMap(section){if(section&&section.isConnected&&MAP.b)drawBotMap(null,MAP.b,section);}
+function bindBotMap(section,stage){
+    section.addEventListener('click',e=>{
+        const mt=e.target.closest('[data-map-tab]');
+        if(mt){MAP.tab=mt.dataset.mapTab==='blk'?'blk':'in';try{window.localStorage.setItem('rpc-map-tab',MAP.tab);}catch(err){}redrawBotMap(section);return;}
+        const mp=e.target.closest('[data-map-preset]');
+        if(mp){MAP.zoom=mapServerFocus(mapSiteGeo(MAP.b).server,mp.dataset.mapPreset);redrawBotMap(section);return;}
+        const mz=e.target.closest('[data-map-zoom]');
+        if(mz){const v=MAP.zoom;v.z=mz.dataset.mapZoom==='in'?Math.min(16,+(v.z*1.55).toFixed(2)):Math.max(1,+(v.z/1.55).toFixed(2));v.preset=v.z<=1.05?'world':'';if(v.z<=1.05){v.z=1;v.cx=380;v.cy=178;}redrawBotMap(section);}
+    });
+    // Drag to pan when zoomed in
+    let drag=null;
+    stage.addEventListener('pointerdown',e=>{
+        if(e.button!==0||e.target.closest('button'))return;
+        const v=MAP.zoom;if(!v||v.z<=1)return;
+        drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx:v.cx,cy:v.cy};stage.classList.add('dragging');if(stage.setPointerCapture)stage.setPointerCapture(e.pointerId);e.preventDefault();
+    });
+    stage.addEventListener('pointermove',e=>{
+        if(!drag||e.pointerId!==drag.id)return;
+        const r=stage.getBoundingClientRect(),v=MAP.zoom,vw=760/v.z,vh=356/v.z;v.preset='';
+        v.cx=Math.max(vw/2,Math.min(760-vw/2,drag.cx-(e.clientX-drag.x)*(vw/Math.max(1,r.width))));
+        v.cy=Math.max(vh/2,Math.min(356-vh/2,drag.cy-(e.clientY-drag.y)*(vh/Math.max(1,r.height))));
+        const s=stage.querySelector('svg');if(s)s.setAttribute('viewBox',(v.cx-vw/2).toFixed(2)+' '+(v.cy-vh/2).toFixed(2)+' '+vw.toFixed(2)+' '+vh.toFixed(2));
+    });
+    const end=e=>{if(!drag||e.pointerId!==drag.id)return;stage.classList.remove('dragging');if(stage.releasePointerCapture)stage.releasePointerCapture(e.pointerId);drag=null;};
+    stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+    // Tooltip
+    const tip=section.querySelector('.rpc-map-tip');
+    section.addEventListener('mousemove',e=>{
+        const node=drag?null:e.target.closest('[data-tip]');
+        if(!node||!node._rpcTip){tip.hidden=true;return;}
+        tip.replaceChildren(mapTipBox(node._rpcTip));tip.hidden=false;
+        const r=section.getBoundingClientRect(),w=tip.offsetWidth,hh=tip.offsetHeight;
+        let x=e.clientX-r.left+14,y=e.clientY-r.top-hh-10;if(x+w>r.width)x=e.clientX-r.left-w-14;if(y<0)y=e.clientY-r.top+16;tip.style.left=x+'px';tip.style.top=y+'px';
+    });
+    section.addEventListener('mouseleave',()=>{tip.hidden=true;});
+}
+window.addEventListener('resize',()=>document.querySelectorAll('.rpc-map-card').forEach(mapFonts),{passive:true});
+function botPeriod(root){
+    if(root&&(root._rpcBotPeriod==='5m'||root._rpcBotPeriod==='12h'))return root._rpcBotPeriod;
+    let p='5m';try{const v=window.localStorage.getItem('rpc-bot-period');if(v==='12h'||v==='5m')p=v;}catch(e){}
+    if(root)root._rpcBotPeriod=p;return p;
 }
 function botsPage(root,data){
     const s=data.security||{},u=data.uptime||{};let b=(s.bots&&typeof s.bots==='object')?s.bots:(s.bot_protection&&typeof s.bot_protection==='object'?s.bot_protection:{});
@@ -1809,6 +2101,16 @@ function botsPage(root,data){
                 {id:'rpc-sim-blocked-1',at:Math.floor(Date.now()/1000),action:'banned',requests:1,kind:'tool'},
                 {id:'rpc-sim-blocked-2',at:Math.floor(Date.now()/1000)-1,action:'banned',requests:1,kind:'password_guessers'}
             ]};
+    }
+    // 5 min = RootPatrol's last pass (the data as it comes); 12h = requests from its hourly totals, kinds and addresses from
+    // its hourly kind counts (kind_hours < hours while RootPatrol is still collecting them)
+    const period=botPeriod(root),P=period==='12h'&&b.periods&&typeof b.periods==='object'?b.periods['12h']:null;let periodNote='';
+    if(P&&typeof P==='object'&&!simulation){
+        b={...b,requests:Math.max(0,Number(P.requests)||0),flagged:Math.max(Number(b.flagged)||0,Number(P.flagged)||0)};
+        if(Array.isArray(P.kinds)&&P.kinds.length){b.kinds=P.kinds;delete b.groups;}
+        if(Number(P.addresses)>0)b.unique_addresses=Number(P.addresses);
+        const kh=Math.max(0,Number(P.kind_hours)||0),hours=Number(P.hours)||12;
+        if(kh<hours)periodNote=kh?trf('Kinds of clients over the last {n} hours (RootPatrol is still collecting them)',{n:number(kh)}):tr('Kinds of clients of the last check (RootPatrol is still collecting the hours)');
     }
     const incidents=Array.isArray(b.recent_incidents)?b.recent_incidents.filter(i=>i&&typeof i==='object'):[];
     const blk=normalizeBlockedSummary(b,incidents),groups=collectBotCircleGroups(b);
@@ -1824,38 +2126,20 @@ function botsPage(root,data){
     const orbitHead=el('div',null,'rpc-card-head');
     orbitHead.append(el('h2',tr('Bots around this website')),el('span',(simulation?tr('Developer simulation')+' · ':'')+tr('Last checked')+': '+stamp(b.checked_at)+' · '+tr('Updates every 2 min'),'rpc-muted'));
     const periodSel=el('div',null,'rpc-bots-period-sel');
-    for(const [val,label] of [['24h','24h'],['12h','12h']]){
-        const btn=el('button',tr(label),'rpc-bots-period-btn'+(root._rpcBotPeriod===val?' is-active':''));
+    for(const [val,label] of [['5m','5 min'],['12h','12h']]){
+        const btn=el('button',tr(label),'rpc-bots-period-btn'+(period===val?' is-active':''));
         btn.type='button';btn.dataset.period=val;
-        if(!root._rpcBotPeriod&&val==='24h')btn.classList.add('is-active');
-        btn.addEventListener('click',()=>{if(root._rpcBotPeriod===val)return;root._rpcBotPeriod=val;load(root);});
+        btn.addEventListener('click',()=>{if(botPeriod(root)===val)return;root._rpcBotPeriod=val;try{window.localStorage.setItem('rpc-bot-period',val);}catch(e){}if(typeof window.__rpcSwitchCounts==='function')window.__rpcSwitchCounts();load(root);});
         periodSel.append(btn);
     }
     orbitHead.append(periodSel);
     orbitCard.append(orbitHead);
+    if(periodNote)orbitCard.append(el('p',periodNote,'rpc-muted rpc-bots-period-note'));
     drawBotOrbitDiagram(root,orbitCard,data,b,u,incidents);
     const sideCard=el('section',null,'rpc-card rpc-bots-blocked-card');mainGrid.append(sideCard);
     drawBlockedPanel(sideCard,b,incidents);
-    const geo=b.geo&&typeof b.geo==='object'?b.geo:{};
-    const serverCc=geo.server||b.server_country||'NL';
-    let liveGeo=geo.live||b.geo_live||null,dayGeo=geo.last_24h||geo.hours_24||b.geo_24h||null;
-    // Client-side fallback: build geo from top_ips (have country_code + kind) when server geo is empty
-    const topIpsList=Array.isArray(b.top_ips)?b.top_ips:[];
-    if((!liveGeo||!normalizeGeoRows(liveGeo).length)&&topIpsList.some(ip=>ip.country_code)){
-        const geoMap={};
-        for(const ip of topIpsList){
-            const cc=ip.country_code;if(!cc||!/^[A-Z]{2}$/.test(cc))continue;
-            const r=geoMap[cc]||{requests:0,bots:0,groups:{}};
-            r.requests+=Math.max(0,Number(ip.requests)||0);r.bots++;
-            if(ip.kind){const gk=botGroupKey(ip.kind||'');if(gk)r.groups[gk]=(r.groups[gk]||0)+Math.max(0,Number(ip.requests)||0);}
-            geoMap[cc]=r;
-        }
-        const countries=Object.entries(geoMap).sort(([,a],[,b])=>b.requests-a.requests).map(([cc,r])=>({cc,requests:r.requests,bots:r.bots,groups:r.groups}));
-        if(countries.length){const tgeo={checked_at:b.checked_at,countries};if(!liveGeo||!normalizeGeoRows(liveGeo).length)liveGeo=tgeo;if(!dayGeo||!normalizeGeoRows(dayGeo).length)dayGeo=tgeo;}
-    }
-    drawWorldMapCard(root,{title:'Live bot origins',subtitle:'Countries of origin for bot traffic approaching this website, colored by bot type.',liveBadge:true,subRight:liveGeo&&liveGeo.checked_at?stamp(liveGeo.checked_at):stamp(b.checked_at),geo:liveGeo,serverCc,compact:false,emptyText:'No country data available yet — bot origin data appears here once bot IPs are identified.'});
+    drawBotMap(root,b);
     const bottomGrid=el('div',null,'rpc-bots-bottom-grid');root.append(bottomGrid);
-    drawWorldMapCard(bottomGrid,{title:'Bot origins last 24 hours',subtitle:'Bot traffic origins over the past 24 hours, colored by bot type.',liveBadge:false,geo:dayGeo,serverCc,compact:true,emptyText:'No bot origin data available yet for this website.'});
     const actCard=card(bottomGrid,'Recent bot actions & legend');
     const legend=el('div',null,'rpc-bots-legend');
     for(const key of ['password_guessers','ai_search','visitors','tool','search']){
@@ -1950,14 +2234,23 @@ function overviewMixIcon(kind){
     const svg=mk('svg',{viewBox:'0 0 80 74',class:'rpc-overview-mix-icon','aria-hidden':'true'});
     if(kind==='human'){
         svg.append(mk('circle',{cx:40,cy:18,r:12,class:'rpc-mix-human-head'}),mk('path',{d:'M18 65c2-17 11-27 22-27s20 10 22 27',class:'rpc-mix-human-body'}));
-    }else{
-        const good=kind==='good',color=good?'#8fc27b':'#111',stroke=good?'#8fc27b':'#111';
-        svg.append(mk('path',{d:good?'M22 30h36a7 7 0 0 1 7 7v12a7 7 0 0 1-7 7H22a7 7 0 0 1-7-7V37a7 7 0 0 1 7-7Z':'M21 27h38a7 7 0 0 1 7 7v15a7 7 0 0 1-7 7H21a7 7 0 0 1-7-7V34a7 7 0 0 1 7-7Z',fill:good?'none':color,stroke, 'stroke-width':5,'stroke-linejoin':'round'}));
-        svg.append(mk('circle',{cx:29,cy:42,r:3.2,fill:good?color:'#fff'}),mk('circle',{cx:51,cy:42,r:3.2,fill:good?color:'#fff'}));
-        svg.append(mk('path',{d:good?'M31 49h18':'M31 49l4 2h10l4-2',fill:'none',stroke:good?color:'#fff','stroke-width':3,'stroke-linecap':'round'}));
-        if(!good)svg.append(mk('path',{d:'M25 25l-5-8 9 5 11-8 11 8 9-5-5 8',fill:'none',stroke:'#111','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round'}));
-        svg.append(mk('path',{d:good?'M20 59l-5 11M60 59l5 11':'M20 57l-6 14M60 57l6 14',fill:'none',stroke, 'stroke-width':5,'stroke-linecap':'round'}));
+        return svg;
     }
+    // A full robot: antenna, rounded head with ears, white face screen, bent arms and striped legs; smiling or angry
+    const good=kind==='good',c=good?'#4f9a3c':'#7c3aed',dark=good?'#2f6b22':'#4c1d95',ink='#1e293b';
+    svg.append(mk('path',{d:'M40 5v7',stroke:dark,'stroke-width':2.4,'stroke-linecap':'round',fill:'none'}),mk('circle',{cx:40,cy:5,r:3.2,fill:c,stroke:dark,'stroke-width':1.6}));
+    svg.append(mk('path',{d:good?'M19 33c-6 2-8 7-7 13':'M19 33c-7-1-10 3-10 9',fill:'none',stroke:c,'stroke-width':4,'stroke-linecap':'round'}),mk('path',{d:good?'M61 33c6 2 8 7 7 13':'M61 33c7-1 10 3 10 9',fill:'none',stroke:c,'stroke-width':4,'stroke-linecap':'round'}));
+    svg.append(mk('rect',{x:14.5,y:24,width:5,height:11,rx:2,fill:dark}),mk('rect',{x:60.5,y:24,width:5,height:11,rx:2,fill:dark}));
+    for(const lx of [29,45]){
+        svg.append(mk('rect',{x:lx,y:49,width:6,height:15,rx:1.5,fill:'#fff',stroke:c,'stroke-width':2}));
+        for(const ly of [53.5,57.5,61.5])svg.append(mk('path',{d:'M'+lx+' '+ly+'h6',stroke:c,'stroke-width':2}));
+        svg.append(mk('path',{d:'M'+(lx-2)+' 69a5 4 0 0 1 10 0Z',fill:dark}));
+    }
+    svg.append(mk('rect',{x:19,y:12,width:42,height:38,rx:9,fill:c,stroke:dark,'stroke-width':2.4}));
+    svg.append(mk('rect',{x:25,y:18,width:30,height:25,rx:6,fill:'#fff'}));
+    svg.append(mk('circle',{cx:33,cy:28,r:3.4,fill:ink}),mk('circle',{cx:47,cy:28,r:3.4,fill:ink}));
+    if(good)svg.append(mk('path',{d:'M33.5 34.5q6.5 5.5 13 0',fill:'none',stroke:ink,'stroke-width':2.4,'stroke-linecap':'round'}));
+    else svg.append(mk('path',{d:'M27.5 21.5l8 3.5M52.5 21.5l-8 3.5',fill:'none',stroke:ink,'stroke-width':2.6,'stroke-linecap':'round'}),mk('path',{d:'M34 38q6-4 12 0',fill:'none',stroke:ink,'stroke-width':2.4,'stroke-linecap':'round'}));
     return svg;
 }
 function overviewBotMix(root,data){
@@ -2082,11 +2375,15 @@ function render(root,data){
     root._rpcData=data;root.replaceChildren();root.dataset.theme=darkBackground(root.parentElement)?'dark':'light';timezone=data.uptime.timezone||'UTC';
     if(root._rpcAutoRefresh){clearInterval(root._rpcAutoRefresh);root._rpcAutoRefresh=null;}
     if(root.dataset.rpcView==='uptime'){const refreshRange=root._rpcRange===0?900:root._rpcRange||86400,refreshMs=refreshRange<=3600?120000:refreshRange<=86400?300000:600000;root._rpcAutoRefresh=setInterval(()=>{if(document.body.contains(root)&&root.getAttribute('aria-busy')!=='true')load(root);},refreshMs);}
-    if(root.dataset.rpcView==='bots')root._rpcAutoRefresh=setInterval(()=>{if(document.body.contains(root)&&root.getAttribute('aria-busy')!=='true')load(root);},120000);
+    if(root.dataset.rpcView==='bots')root._rpcAutoRefresh=setInterval(()=>{if(document.body.contains(root)&&root.getAttribute('aria-busy')!=='true')load(root);},300000);
     const view=root.dataset.rpcView,header=el('div',null,'rpc-toolbar');
     if(root.dataset.rpcView!=='bots')delete root._rpcBotHeadCounts;header.append(el('p',data.website,'rpc-website'));
     if(view!=='widget'){const refresh=el('button',tr('Refresh data'),'button rpc-refresh');refresh.type='button';refresh.addEventListener('click',()=>load(root));header.append(refresh);}
     root.append(header);
+    if(cfg.features&&cfg.adapter!=='plesk'){
+        const map={widget:'uptime',administrators:'admin'},features=data.features||cfg.features;
+        if(!features[map[view]||view]){root.replaceChildren(el('p',tr('Your hosting provider has not enabled this page.'),'rpc-error'));return;}
+    }
     if(view==='widget'){uptime(root,data.uptime,true,data);return;}
     if(view==='uptime')uptime(root,data.uptime,false,data);
     if(view==='overview'){
@@ -2105,8 +2402,8 @@ async function load(root,chosenDay){
     if(day){root._rpcRange=86400;root._rpcZoom=null;}
     const seq=(root._rpcSequence||0)+1;root._rpcSequence=seq;
     root.setAttribute('aria-busy','true');root.querySelectorAll('.rpc-day-controls button,.rpc-date,.rpc-refresh,.rpc-dayblock').forEach(n=>n.disabled=true);
-    try{const fields={action:'rootpatrol_connect_read',nonce:cfg.nonce};if(day)fields.day=day;const period=root._rpcBotPeriod||'';if(period&&period!=='24h')fields.period=period;
-        const pleskQuery=(day?'&day='+encodeURIComponent(day):'')+(period&&period!=='24h'?'&period='+encodeURIComponent(period):'');
+    try{const fields={action:'rootpatrol_connect_read',nonce:cfg.nonce,view:root.dataset.rpcView};if(day)fields.day=day;const period='';if(period)fields.period=period;
+        const pleskQuery=(day?'&day='+encodeURIComponent(day):'')+(period?'&period='+encodeURIComponent(period):'');
         const response=cfg.adapter==='plesk'?await fetch(cfg.ajax+pleskQuery,{method:'GET',credentials:'same-origin',cache:'no-store'}):await fetch(cfg.ajax,{method:'POST',credentials:'same-origin',body:new URLSearchParams(fields),cache:'no-store'});const d=await response.json();
         if(root._rpcSequence!==seq)return;
         if(!response.ok||!d.success){const ref=d.data&&d.data.reference;throw new Error((d.data&&d.data.message||cfg.labels.unavailable)+(typeof ref==='string'&&/^[a-f0-9]{16}$/.test(ref)?' · '+tr('Reference')+': '+ref:''));}
@@ -2115,7 +2412,41 @@ async function load(root,chosenDay){
     }catch(e){if(root._rpcSequence!==seq)return;root._rpcData=null;root.replaceChildren(el('p',e.message||cfg.labels.unavailable,'rpc-error'));const retry=el('button',tr('Try again'),'button');retry.type='button';retry.addEventListener('click',()=>load(root,day));root.append(retry);}
     finally{if(root._rpcSequence===seq)root.setAttribute('aria-busy','false');}
 }
+// Server administrator: view any website of this server. RootPatrol itself checks this browser's own address against
+// its trusted admin IPs (the browser claims a one-time code directly at RootPatrol); WordPress cannot fake it.
+async function adminPost(fields){
+    try{const r=await fetch(cfg.ajax,{method:'POST',credentials:'same-origin',body:new URLSearchParams(Object.assign({action:'rootpatrol_connect_admin',nonce:cfg.nonce},fields))});return await r.json();}catch(e){return {success:false};}
+}
+async function adminSwitch(){
+    const page=document.querySelector('.rpc-page');if(!page||cfg.adapter==='plesk'||(!cfg.adminSwitch&&!cfg.viewingAs))return;
+    let r=await adminPost({op:'sites'});
+    if(!r.success){
+        const c=await adminPost({op:'challenge'});if(!c.success||!c.data||!c.data.claim)return;
+        let ok=false;try{const k=await fetch(c.data.claim,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store'});ok=!!(await k.json()).ok;}catch(e){}
+        if(!ok){await adminPost({op:'denied'});if(cfg.viewingAs)window.location.reload();return;}
+        r=await adminPost({op:'sites'});if(!r.success)return;
+    }
+    const d=r.data||{},sites=Array.isArray(d.sites)?d.sites:[];if(!sites.length)return;
+    const countsFor=()=>{const p=botPeriod(null),c=p==='12h'?d.counts_12h:null;return c&&typeof c==='object'?c:(d.counts&&typeof d.counts==='object'?d.counts:{});};let counts=countsFor();
+    // Connections per website (bot and client requests of the last count round), right aligned: names and numbers are
+    // padded with no-break spaces in a fixed-width font, because a native option cannot align text itself
+    const short=n=>{n=Math.max(0,Number(n)||0);const f=(v,u)=>(Math.round(v*10)/10).toLocaleString('en-US',{maximumFractionDigits:1})+u;return n>=1e6?f(n/1e6,'M'):n>=1e3?f(n/1e3,'K'):String(n);};
+    const own=tr('This website')+' ('+d.own+')',names=[own,...sites.filter(n=>n!==d.own)];
+    const width=Math.min(48,Math.max(...names.map(n=>n.length)))+2,nb='\u00a0';
+    const optText=(name,count)=>{const c=short(count),label=name.length>width-2?name.slice(0,width-3)+'…':name;return label+nb.repeat(Math.max(2,width-label.length))+nb.repeat(Math.max(0,6-c.length))+c;};
+    const bar=el('div',null,'rpc-admin-switch'+(d.current?' is-other':'')),label=el('label',tr('View website')+' '),sel=document.createElement('select');
+    sel.append(new Option(optText(own,counts[d.own]),''));
+    for(const name of sites)if(name!==d.own)sel.append(new Option(optText(name,counts[name]),name));
+    sel.title=trf('Connections: bot and client requests of the last {p}',{p:botPeriod(null)==='12h'?'12h':'5 min'});
+    // The numbers follow the 5 min / 12h choice of the bot animation
+    window.__rpcSwitchCounts=()=>{counts=countsFor();for(const o of sel.options){const name=o.value||d.own;o.text=optText(o.value?name:own,counts[name]);}sel.title=trf('Connections: bot and client requests of the last {p}',{p:botPeriod(null)==='12h'?'12h':'5 min'});};
+    sel.value=d.current||'';label.append(sel);bar.append(label);
+    if(d.current)bar.append(el('span',trf('You are viewing {site} as server administrator.',{site:d.current}),'rpc-admin-switch-note'));
+    sel.addEventListener('change',async()=>{sel.disabled=true;const s=await adminPost({op:'select',site:sel.value});if(s.success)window.location.reload();else sel.disabled=false;});
+    const h1=page.querySelector('h1');if(h1)h1.after(bar);else page.prepend(bar);
+}
 if(window.__rpcTest)Object.assign(window.__rpcTest,{niceTop,gridStep,pct3,render,sslCertificateCard});
+adminSwitch();
 document.querySelectorAll('.rpc-root').forEach(root=>load(root));
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>document.querySelectorAll('.rpc-root').forEach(root=>{if(root._rpcData&&root.getAttribute('aria-busy')!=='true'&&root.querySelector('.rpc-monitor,.rpc-card')){root._rpcResizeRender=true;try{render(root,root._rpcData);}finally{root._rpcResizeRender=false;}}}),120);});
 })();

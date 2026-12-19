@@ -1575,3 +1575,171 @@ msgstr "Versleep labels om ze te verplaatsen. Gebruik de pijltjestoetsen wanneer
 
 msgid "Blocked browser traffic"
 msgstr "Geblokkeerd browserverkeer"
+
+msgid "Your hosting provider has not enabled this page."
+msgstr "Je hostingprovider heeft deze pagina niet ingeschakeld."
+
+msgid "Bots origin"
+msgstr "Herkomst bots"
+
+msgid "World map"
+msgstr "Wereldkaart"
+
+msgid "Zoom region"
+msgstr "Regio-zoom"
+
+msgid "World"
+msgstr "Wereld"
+
+msgid "Zoom in"
+msgstr "Inzoomen"
+
+msgid "Zoom out"
+msgstr "Uitzoomen"
+
+msgid "Zoom to server continent ({name})"
+msgstr "Zoom in op het continent van deze server ({name})"
+
+msgid "Zoom to server country ({name})"
+msgstr "Zoom in op het land van deze server ({name})"
+
+msgid "This server ({country})"
+msgstr "Deze server ({country})"
+
+msgid "Blocked addresses"
+msgstr "Geblokkeerde adressen"
+
+msgid "{ips} addresses · {inc} incidents"
+msgstr "{ips} adressen · {inc} incidenten"
+
+msgid "{n} recorded attempts"
+msgstr "{n} vastgelegde pogingen"
+
+msgid "No country data in this period yet."
+msgstr "Nog geen landgegevens in deze periode."
+
+msgid "Europe"
+msgstr "Europa"
+
+msgid "North America"
+msgstr "Noord-Amerika"
+
+msgid "South America"
+msgstr "Zuid-Amerika"
+
+msgid "Asia"
+msgstr "Azië"
+
+msgid "Africa"
+msgstr "Afrika"
+
+msgid "Oceania"
+msgstr "Oceanië"
+
+msgid "AI search"
+msgstr "AI-zoeken"
+
+msgid "AI on behalf of a user"
+msgstr "AI namens een gebruiker"
+
+msgid "SEO crawlers"
+msgstr "SEO-crawlers"
+
+msgid "Social media"
+msgstr "Sociale media"
+
+msgid "Bot requests to this website by origin country"
+msgstr "Botverzoeken naar deze website per herkomstland"
+
+msgid "Addresses blocked at this website in recent incidents, by country"
+msgstr "Adressen die bij recente incidenten op deze website zijn geblokkeerd, per land"
+
+msgid "1 arc ≈ {n} requests"
+msgstr "1 boogje ≈ {n} verzoeken"
+
+msgid "Kind unknown"
+msgstr "Soort onbekend"
+
+msgid "Address"
+msgstr "Adres"
+
+msgid "Network"
+msgstr "Netwerk"
+
+msgid "addresses"
+msgstr "adressen"
+
+msgid "Origin"
+msgstr "Herkomst"
+
+msgid "1 arc ≈ {n} bots"
+msgstr "1 boogje ≈ {n} bots"
+
+msgid "{n} bots without a known country are not on the map."
+msgstr "{n} bots zonder bekend land staan niet op de kaart."
+
+msgid "Bots at this website by origin country, one arc per bot"
+msgstr "Bots op deze website per herkomstland, één boogje per bot"
+
+msgid "About {n} addresses, {r} requests"
+msgstr "Ongeveer {n} adressen, {r} verzoeken"
+
+msgid "The API does not give these addresses."
+msgstr "De API geeft deze adressen niet door."
+
+msgid "estimated"
+msgstr "geschat"
+
+msgid "View website"
+msgstr "Bekijk website"
+
+msgid "You are viewing {site} as server administrator."
+msgstr "Je bekijkt {site} als serverbeheerder."
+
+msgid "Connections: bot and client requests of the last check"
+msgstr "Verbindingen: bot- en clientverzoeken van de laatste controle"
+
+msgid "Kinds of clients over the last {n} hours (RootPatrol is still collecting them)"
+msgstr "Soorten bezoekers over de laatste {n} uur (RootPatrol verzamelt ze nog)"
+
+msgid "Kinds of clients of the last check (RootPatrol is still collecting the hours)"
+msgstr "Soorten bezoekers van de laatste controle (RootPatrol verzamelt de uren nog)"
+
+msgid "Connections: bot and client requests of the last {p}"
+msgstr "Verbindingen: bot- en clientverzoeken van de laatste {p}"
+
+msgid "Search engine crawling (Google, Bing)"
+msgstr "Zoekmachines die je site indexeren (Google, Bing)"
+
+msgid "AI search engines and assistants fetching content"
+msgstr "AI-zoekmachines en -assistenten die inhoud ophalen"
+
+msgid "Website and uptime monitoring"
+msgstr "Website- en uptimebewaking"
+
+msgid "Link previews on social media"
+msgstr "Linkvoorbeelden op sociale media"
+
+msgid "SEO and marketing tools"
+msgstr "SEO- en marketingtools"
+
+msgid "Visitors in a normal browser"
+msgstr "Bezoekers met een gewone browser"
+
+msgid "Customers, readers and you yourself"
+msgstr "Klanten, lezers en jijzelf"
+
+msgid "Password guessing on login pages"
+msgstr "Wachtwoorden raden op inlogpagina's"
+
+msgid "Vulnerability scanning and attack tools"
+msgstr "Scannen op kwetsbaarheden en aanvalstools"
+
+msgid "Scraping while pretending to be a browser"
+msgstr "Inhoud stelen terwijl ze zich voordoen als browser"
+
+msgid "Comment, form and SEO spam"
+msgstr "Spam in reacties, formulieren en SEO"
+
+msgid "Overloading the website (DDoS)"
+msgstr "De website overbelasten (DDoS)"

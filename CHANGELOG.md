@@ -1,3 +1,31 @@
+## 0.7.95 — 2026-12-19
+
+- Website switch for the server administrator: below the page title, a server administrator whose browser address is one of RootPatrol's trusted admin IPs (checked by RootPatrol itself, on the browser's own connection) chooses any website of the server and sees all of its pages. The choice is per WordPress user; every view of another website is logged by RootPatrol.
+- Bot protection has a 5 min / 12h choice (remembered per browser; 24h is gone): 5 min is RootPatrol's last pass, 12h takes requests from its hourly totals and kinds of clients and addresses from its hourly kind counts (a note says so while RootPatrol is still collecting the hours). The website list shows the connections of the chosen period.
+- The animation refreshes every 5 minutes with RootPatrol's new overview: robots that are gone fly away slowly, faster and faster (easeInQuad), and fade out, while the new robots and visitors enter at the same time.
+- Hovering over the animation very slowly zooms in (about 40 seconds), at most 300 %, following the pointer; leaving zooms back out. The robots grow half as much as the circles (200 % at 300 %). Labels keep their place and size at the edge of the view and show only while one of their robots is in view.
+- Every robot enters from the side where it lands, straight towards the centre of the circles.
+- The world map shows every incident address of the last 24 hours (not only the 30 newest) from its own country; RootPatrol fills in countries the IP cache lacks from its local DB-IP database.
+- The legend explains what good bots, humans and bad bots do, with robots drawn in one style everywhere (smiling or angry).
+- The website list shows the connections of each website (bot and client requests of the last check) right aligned, shortened to K and M above 1,000.
+- Bot animation: the top 40% of the inner circle belongs to visitors, who land at random places there; the other kinds share the rest by their number of robots. Visitors are filled with half transparent white. Label leader lines leave from the nearest side of the label. A kind with nothing to count gets no label; groups without known addresses show an estimated number of robots.
+- World map: one arc per bot; countries of incidents are used when the API gives them.
+
+## 0.7.94 — Bot Protect world map
+
+- Bot Protect: the two world maps ("Live bot origins" and "Bot origins last 24 hours") are replaced by one map in the style of RootPatrol → Bot protection → Overview: tabs Bots origin and Blocked, World / continent / country zoom, +/− zoom, drag to pan and tooltips.
+- Bots origin draws one 2 px arc per request, from a random place inside the mainland of its country to the server, with a moving squirt over each arc. Arcs are colored by the kind of bot, with the colors of the bot groups on this page (purple bad bots, green good bots, blue visitors and other), and a legend lists the kinds with their requests. Above 400 arcs the arcs are scaled and the subtitle says how many requests one arc stands for.
+- Blocked: arcs shrink back to their country, then a blinking circle per country sized by its blocked addresses.
+- The map shows this website only: countries come from `bot_protection.top_ips` and the incidents of the last 24 hours in `bot_protection.recent_incidents`. Arcs are grouped per address; hovering an arc (a 12 px wide hover area) shows the country with its flag, the address, its kind of bot and its requests. Built with DOM nodes, no innerHTML.
+- Bots around this website: one robot is one IP address. The number on a label is the number of addresses (robots) of that group; the line below gives the requests of those addresses (the group's requests of the last check when no address is known). An address takes its kind from the last check, else from its latest incident; addresses without either are shown under the new group Kind unknown. Hovering a robot (with a larger hover area) shows its address, origin with flag, requests and network.
+- Country flags are SVG images (flag-icons, MIT, see `assets/flags/LICENSE-flag-icons.txt`) instead of emoji, which Windows does not show.
+
+## 0.7.93 — Managed installation and selected pages
+
+- RootPatrol's central manager controls all plugin pages, including Overview and Settings. The top-level menu opens the first enabled page; an uptime-only installation shows only Uptime Monitor.
+- Direct page/AJAX access to disabled views is refused; the dashboard widget follows the uptime setting. Installed feature flags take effect on the next WordPress admin request.
+- Uninstall removes connection and managed feature options.
+
 # Changes
 
 ## 0.7.91 — 2026-12-17
@@ -10,7 +38,6 @@
 - Hostile spawn delay changed to 0–3 s (was 0.8–5.8 s) so all bots are on screen within 3 seconds.
 - spawnRadius set from actual spawn distance, not the old hardcoded 530.
 - Period selector: PHP handler no longer forwards `period` to the customer API (not yet supported); selecting 12h/24h just refreshes the view without crashing.
-- lambiek.net temporary bot-data patch removed from RpCustomerSecurity.php; microscience.nl now uses its own domain data.
 
 ## 0.7.89 — 2026-12-17
 - Labels 20% narrower (210 → 168 px); right-side labels shifted right accordingly; word-wrap threshold reduced from 20 → 15 chars.
