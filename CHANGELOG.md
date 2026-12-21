@@ -1,3 +1,58 @@
+## 0.7.108 — 2026-12-21
+
+- Own RootPatrol logo in the admin menu and next to the page title.
+- Website switch for the server administrator: a searchable list instead of a native select. The connections per website stand in their own right-aligned column (the same on Windows and macOS), the busiest websites come first, and websites without connections are hidden (a checkbox shows them again, remembered per browser; searching always finds them).
+- Plugin and author links: GitHub repository and Microscience.
+
+## 0.7.105 – 2026-12-19
+- Bot Protect: rechtse labels op correcte positie (cardX 924), y-clamp naar 536, distribueer-grenzen aangepast aan 1100×540; opgeslagen posities geïnvalideerd.
+
+## 0.7.104 – 2026-12-19
+- Bot Protect: max-width:760px verwijderd van rpc-bots-orbit-svg; animatie vult nu de volle kaartbreedte.
+
+## 0.7.103 – 2026-12-19
+- Bot Protect: zoom-logica en label-zichtbaarheid bijgewerkt naar viewBox 1100×540 (was nog 760×600).
+
+## 0.7.102 – 2026-12-19
+- Bot Protect: animatiecanvas is nu breed (viewBox 1100×540, cx=550); vulde eerder maar een vierkant.
+- Bot Protect: alle drie karakter-tegels hersteld (Goede bots, Bezoekers, Slechte bots); icoon inline links van de titel.
+
+## 0.7.101 – 2026-12-19
+- Bot Protect: animatie volledig breed (max-width 1100 px), geblokkeerde bots naast recente acties onderin.
+- Bot Protect: "Bad Bots"-tegel verplaatst naar onderaan de pagina als horizontale banner.
+- Bot Protect: gids boven de animatie toont alleen goede bots en bezoekers (2 kolommen).
+- Malware: map-chips tonen [n] rechts uitgelijnd; sorteeroptie "Most findings" sorteert aflopend op aantal en verbergt mappen met 0 treffers.
+
+## 0.7.100 – 2026-12-19
+- Bot Protect: animatie volledig breed (max-width 1100 px), geblokkeerde bots naast recente acties onderin.
+- Bot Protect: "Bad Bots"-tegel verplaatst naar onderaan de pagina als horizontale banner.
+- Bot Protect: gids boven de animatie toont alleen goede bots en bezoekers (2 kolommen).
+
+## 0.7.99 — 2026-12-19
+
+- Bot Protect: at most 2 bots depart simultaneously (retire in pairs; next pair starts after the previous pair fades out).
+- Bot Protect: on first load and on data refresh, all bots of the same category enter at the same time; categories wave in one after another (1.8 s between waves).
+- Bot Protect: removed the new type-legend strip above the circle; redesigned the existing bottom legend — each entry now shows the robot icon, the category name as header, and a one-line description that wraps to the right of the icon.
+
+## 0.7.98 — 2026-12-19
+
+- Bot Protect: new type legend at the top of the animation card shows three robot kinds (bad bots, visitors, good bots) each with a small SVG robot icon and a one-line description; the old colour-swatch legend is removed.
+- Bot Protect: category labels only appear when at least one bot of that category is physically present (walking/approaching); labels stay hidden while bots are still spawning.
+- Bot Protect: incoming bots of the same category spread their entry point across 70 % of the category arc, so they arrive from the same side but from different positions instead of the same spot.
+
+## 0.7.97 — 2026-12-19
+
+- Bot Protect: an arriving robot bumps away the robot already standing at its landing spot.
+- Bot Protect: robots squeezed against the edge of their arc push the boundary outward; the arc springs back when space allows.
+- Bot Protect: when switching between 5 min and 12h, departing robots fly away one by one (staggered over ~3 seconds) instead of all at once.
+
+## 0.7.96 — 2026-12-19
+
+- Bot Protect animation spreads incoming robots one by one over 2.5 minutes.
+- Robots that leave on a five-minute refresh are staggered over 2.5 minutes instead of departing together.
+- Human visitors that collide with an occupied inner-ring position fade out and leave.
+- Screenshot proxy remains restricted to `manage_options`, nonce, the connected website and TLS-verified API responses.
+
 ## 0.7.95 — 2026-12-19
 
 - Website switch for the server administrator: below the page title, a server administrator whose browser address is one of RootPatrol's trusted admin IPs (checked by RootPatrol itself, on the browser's own connection) chooses any website of the server and sees all of its pages. The choice is per WordPress user; every view of another website is logged by RootPatrol.
@@ -5,6 +60,8 @@
 - The animation refreshes every 5 minutes with RootPatrol's new overview: robots that are gone fly away slowly, faster and faster (easeInQuad), and fade out, while the new robots and visitors enter at the same time.
 - Hovering over the animation very slowly zooms in (about 40 seconds), at most 300 %, following the pointer; leaving zooms back out. The robots grow half as much as the circles (200 % at 300 %). Labels keep their place and size at the edge of the view and show only while one of their robots is in view.
 - Every robot enters from the side where it lands, straight towards the centre of the circles.
+- The middle of the bot animation shows the homepage picture RootPatrol takes when uptime monitoring starts for the website (or the newest recovery picture after an incident).
+- Visitors have their own address and country: RootPatrol now reports every address with its kind (visitors too), for the last 5 minutes and for 12 hours; at 12h the robots are the addresses of those 12 hours.
 - The world map shows every incident address of the last 24 hours (not only the 30 newest) from its own country; RootPatrol fills in countries the IP cache lacks from its local DB-IP database.
 - The legend explains what good bots, humans and bad bots do, with robots drawn in one style everywhere (smiling or angry).
 - The website list shows the connections of each website (bot and client requests of the last check) right aligned, shortened to K and M above 1,000.

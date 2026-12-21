@@ -587,5 +587,8 @@
   "Vulnerability scanning and attack tools",
   "Scraping while pretending to be a browser",
   "Comment, form and SEO spam",
-  "Overloading the website (DDoS)"
+  "Overloading the website (DDoS)",
+  "Search website",
+  "Hide websites without connections",
+  "No websites found"
 ]

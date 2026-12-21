@@ -1743,3 +1743,12 @@ msgstr "Spam in reacties, formulieren en SEO"
 
 msgid "Overloading the website (DDoS)"
 msgstr "De website overbelasten (DDoS)"
+
+msgid "Search website"
+msgstr "Website zoeken"
+
+msgid "Hide websites without connections"
+msgstr "Websites zonder verbindingen verbergen"
+
+msgid "No websites found"
+msgstr "Geen websites gevonden"

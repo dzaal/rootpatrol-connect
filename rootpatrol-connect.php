@@ -2,20 +2,24 @@
 /**
  * Plugin Name: RootPatrol Connect
  * Description: View your hosting provider's existing RootPatrol security and uptime results.
- * Version: 0.7.95
+ * Version: 0.7.108
  * Requires at least: 6.0
  * Requires PHP: 7.4
+ * Plugin URI: https://github.com/dzaal/rootpatrol-connect
  * Author: Microscience
+ * Author URI: https://microscience.nl
  * License: GPL-2.0-or-later
  * Text Domain: rootpatrol-connect
  */
 if (!defined('ABSPATH')) exit;
 final class RootPatrol_Connect
 {
-    const VERSION='0.7.95';
+    const VERSION='0.7.108';
     const OPTION='rootpatrol_connect_connection';
     const FEATURES_OPTION='rootpatrol_connect_features';
     const CAPABILITY='manage_options';
+    // The RootPatrol symbol for the admin menu (assets/rootpatrol-logo.svg in the menu grey)
+    const MENU_ICON='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMCAyMCkgc2NhbGUoLjkpIj48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNhN2FhYWQiIHN0cm9rZS13aWR0aD0iOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBkPSJNOCA1MyBBNTIgNTIgMCAwIDEgMTEyIDUzIE02MCAxIFY1MiBMNDkgNjUgVjkxIE02MCAyNSBMNDQgNDEgSDMyIEwyNCA1NiBMMTAgNjQgTTQ0IDQxIFY1OCBMMjkgNjkgTDIwIDgyIE00NCA1OCBWNzUgTDM3IDg2IE02MCAyNSBMNzYgNDEgSDg4IEw5NiA1NiBMMTEwIDY0IE03NiA0MSBWNTggTDkxIDY5IEwxMDAgODIgTTc2IDU4IFY3NSBMODMgODYgTTYwIDUyIEw3MCA2NSBWODAgTDc2IDg3Ii8+PGcgZmlsbD0iI2E3YWFhZCI+PGNpcmNsZSBjeD0iMTAiIGN5PSI2NCIgcj0iOCIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iODIiIHI9IjgiLz48Y2lyY2xlIGN4PSIzNyIgY3k9Ijg2IiByPSI4Ii8+PGNpcmNsZSBjeD0iNDkiIGN5PSI5MSIgcj0iOCIvPjxjaXJjbGUgY3g9Ijc2IiBjeT0iODciIHI9IjgiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSI4MiIgcj0iOCIvPjxjaXJjbGUgY3g9IjExMCIgY3k9IjY0IiByPSI4Ii8+PC9nPjwvZz48L3N2Zz4=';
     // Server administrator view of another website (RootPatrol checks the administrator's own browser address)
     const META_GRANT='rootpatrol_connect_admin_grant';
     const META_VIEW='rootpatrol_connect_view_as';
@@ -41,7 +45,7 @@ final class RootPatrol_Connect
     public static function menu()
     {
         $pages=self::enabledPages();if(!$pages)return;
-        add_menu_page('RootPatrol','RootPatrol',self::CAPABILITY,'rootpatrol-connect',[__CLASS__,'page'],'dashicons-shield',81);
+        add_menu_page('RootPatrol','RootPatrol',self::CAPABILITY,'rootpatrol-connect',[__CLASS__,'page'],self::MENU_ICON,81);
         foreach($pages as $key=>$label)add_submenu_page('rootpatrol-connect',__($label,'rootpatrol-connect'),__($label,'rootpatrol-connect'),self::CAPABILITY,$key==='overview'?'rootpatrol-connect':'rootpatrol-connect-'.$key,[__CLASS__,'page']);
         if(!isset($pages['overview']))remove_submenu_page('rootpatrol-connect','rootpatrol-connect');
     }
@@ -91,7 +95,7 @@ final class RootPatrol_Connect
         $enabled=self::enabledPages();
         $key=$slug==='rootpatrol-connect'?(array_key_first($enabled)??''):str_replace('rootpatrol-connect-','',$slug);
         if(!isset($enabled[$key]))wp_die(esc_html__('Your hosting provider has not enabled this page.','rootpatrol-connect'),'', ['response'=>403]);
-        echo '<div class="wrap rpc-page"><h1>RootPatrol '.esc_html(self::VERSION).' · '.esc_html(__(self::$pages[$key],'rootpatrol-connect')).'</h1>';
+        echo '<div class="wrap rpc-page"><h1 class="rpc-title"><img class="rpc-logo" src="'.esc_url(plugins_url('assets/rootpatrol-logo.svg',__FILE__)).'" alt="" width="30" height="30">RootPatrol '.esc_html(self::VERSION).' · '.esc_html(__(self::$pages[$key],'rootpatrol-connect')).'</h1>';
         $descriptions=['overview'=>'Security, uptime and reputation at a glance from your hosting provider.','uptime'=>'Availability, response times and incidents from your existing website monitoring.','malware'=>'Malware scan results, severity breakdown and findings per scanner from your hosting provider.','wordpress'=>'WordPress core integrity, plugin checksums, security measures and startup checks.','reputation'=>'Vendor blocklist checks, review instructions and reputation history.','database'=>'Database health, storage composition and cleanup estimates from RootPatrol.','administrators'=>'Administrator account changes and breach monitoring from RootPatrol.','bots'=>'Live bot activity, client breakdown, blocked bot summary and origin maps from RootPatrol.','settings'=>'Read-only connection details for RootPatrol monitoring.'];
         $description=$descriptions[$key]??'Security and uptime measurements from your hosting provider.';
         echo '<p>'.esc_html(__($description,'rootpatrol-connect')).'</p>';
