@@ -1339,8 +1339,8 @@ msgstr "Wachten op details van beheerdersgebeurtenissen in de klant-API"
 msgid "The current customer API response only reports the pending change count. Detailed change history (account, action and timestamp) will appear here automatically once the hosting API projection is extended."
 msgstr "De huidige klant-API-response meldt alleen het aantal openstaande wijzigingen. Gedetailleerde wijzigingshistorie (account, actie en tijdstip) verschijnt hier automatisch zodra de hosting-API-projectie wordt uitgebreid."
 
-msgid "Bot Protect"
-msgstr "Botbescherming"
+msgid "Bot Blocker"
+msgstr "Bot Blocker"
 
 msgid "Live bot activity, client breakdown, blocked bot summary and origin maps from RootPatrol."
 msgstr "Actuele botactiviteit, verdeling per groep, overzicht van geblokkeerde bots en herkomstkaarten uit RootPatrol."

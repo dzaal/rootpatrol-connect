@@ -2,7 +2,7 @@
 /**
  * Plugin Name: RootPatrol Connect
  * Description: View your hosting provider's existing RootPatrol security and uptime results.
- * Version: 0.7.108
+ * Version: 0.7.109
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Plugin URI: https://github.com/dzaal/rootpatrol-connect
@@ -14,7 +14,7 @@
 if (!defined('ABSPATH')) exit;
 final class RootPatrol_Connect
 {
-    const VERSION='0.7.108';
+    const VERSION='0.7.109';
     const OPTION='rootpatrol_connect_connection';
     const FEATURES_OPTION='rootpatrol_connect_features';
     const CAPABILITY='manage_options';
@@ -24,7 +24,7 @@ final class RootPatrol_Connect
     const META_GRANT='rootpatrol_connect_admin_grant';
     const META_VIEW='rootpatrol_connect_view_as';
     const META_DENIED='rootpatrol_connect_admin_denied';
-    private static $pages=['overview'=>'Overview','uptime'=>'Uptime Monitor','malware'=>'Malware Scanner','wordpress'=>'WordPress','reputation'=>'Website Reputation','database'=>'Database scan','administrators'=>'Administrator Security','bots'=>'Bot Protect','settings'=>'Settings'];
+    private static $pages=['overview'=>'Overview','uptime'=>'Uptime Monitor','malware'=>'Malware Scanner','wordpress'=>'WordPress','reputation'=>'Website Reputation','database'=>'Database scan','administrators'=>'Administrator Security','bots'=>'Bot Blocker','settings'=>'Settings'];
     private static $pageFeatures=['overview'=>'overview','settings'=>'settings','uptime'=>'uptime','malware'=>'malware','wordpress'=>'wordpress','reputation'=>'reputation','database'=>'database','administrators'=>'admin','bots'=>'bots'];
     public static function boot()
     {

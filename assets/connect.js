@@ -1861,7 +1861,7 @@ function drawBlockedPanel(sideCard,b,incidents){
     }
     sideCard.append(el('p',tr('Read-only overview. Bot blocking rules are managed centrally in RootPatrol.'),'rpc-muted rpc-bots-readonly-note'));
 }
-// ── World map: the map of RootPatrol → Bot protection → Overview (rpbMaps), drawn for this website only ──
+// ── World map: the map of RootPatrol → Bot Blocker → Overview (rpbMaps), drawn for this website only ──
 // Bots origin: one 2 px arc per request, from a random place inside its country to the server, colored by the kind of
 // bot (the colors of the bot groups on this page: purple bad bots, green good bots, blue visitors and other).
 // Blocked: arcs shrink back to their country, then a blinking circle per country sized by its blocked addresses.

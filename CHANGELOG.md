@@ -1,3 +1,7 @@
+## 0.7.109 — 2026-12-22
+
+- Bot Protect is now called Bot Blocker, the same name as in RootPatrol, in every language.
+
 ## 0.7.108 — 2026-12-21
 
 - Own RootPatrol logo in the admin menu and next to the page title.

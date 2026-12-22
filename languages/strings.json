@@ -450,7 +450,7 @@
   "Detailed plugin checksums, security measures, startup/uploads checks and core file diffs are not yet included in the current schema-1 customer API response. Once the hosting API projection is enabled, clicking any row above will expand the full findings here.",
   "Waiting for administrator event details in the customer API",
   "The current customer API response only reports the pending change count. Detailed change history (account, action and timestamp) will appear here automatically once the hosting API projection is extended.",
-  "Bot Protect",
+  "Bot Blocker",
   "Live bot activity, client breakdown, blocked bot summary and origin maps from RootPatrol.",
   "Password guessers",
   "AI search engines",
