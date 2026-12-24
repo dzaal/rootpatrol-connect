@@ -1,0 +1,18 @@
+/* Built by wordpress/tools/build-orbit.cjs from the RootPatrol panel. Do not edit. */
+.rpb-orbit-box{position:relative;color:#0B2D4F}.rpb-orbit-box .rpb-orb-sub{margin:4px 0;color:#52606d;font-size:12.5px}.rpb-orbit-box .rpb-orb-legend{overflow:visible}
+.rpc-root[data-theme=dark] .rpb-orbit-box{background:#fff;border-radius:10px;padding:8px}
+.rpb-tip{position:absolute;z-index:5;pointer-events:none;background:#0B2D4F;color:#fff;font-size:12px;line-height:1.45;padding:7px 9px;border-radius:7px;box-shadow:0 4px 14px rgba(11,45,79,.25);white-space:nowrap}
+.rpb-tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}.rpb-tip b{font-variant-numeric:tabular-nums}
+.rpb-orb-stage{position:relative;height:360px;margin:6px 0 8px;overflow:hidden;border-radius:8px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.rpb-orb-stage.on{cursor:grab;touch-action:none;box-shadow:inset 0 0 0 1.5px #007F79}.rpb-orb-stage.drag{cursor:grabbing}.rpb-orb-stage:focus{outline:0}.rpb-orb-stage:focus-visible{outline:2px solid #007F79;outline-offset:1px}
+.rpb-orb-geo{display:flex;align-items:center;gap:6px}.rpb-orb-floor text{font-family:'Arial Black','Helvetica Neue',Impact,Arial,sans-serif;font-weight:900}
+.rpb-orbit-box .rpb-orb-stage svg.rpb-orb-floor,.rpb-orbit-box .rpb-orb-stage svg.rpb-orb-face{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;overflow:visible;pointer-events:none}
+.rpb-orb-stage canvas,.rpb-orb-stage .rpb-orb-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rpb-orb-hint{position:absolute;right:8px;bottom:6px;max-width:calc(100% - 16px);padding:2px 8px;border-radius:5px;background:rgba(255,255,255,.88);color:#52606d;font-size:11.5px;pointer-events:none}.rpb-orb-stage:not(.on) .rpb-orb-hint{opacity:0;transition:opacity .15s}.rpb-orb-stage:hover .rpb-orb-hint,.rpb-orb-stage:focus-visible .rpb-orb-hint{opacity:1}@media(hover:none){.rpb-orb-stage .rpb-orb-hint{opacity:1}}
+.rpb-orb-legend{display:block;width:100%;height:auto}
+.rpb-orb-wide{display:grid;grid-template-columns:minmax(0,1fr) 234px;gap:16px;align-items:start}.rpb-orb-guide{display:grid;gap:10px}
+.rpb-orb-tile{padding:10px 12px;border:1px solid #d5e8da;border-radius:10px;background:#f4faf5;color:#14532d}.rpb-orb-tile.human{border-color:#cfe4fb;background:#f2f8ff;color:#0a4f9c}.rpb-orb-tile.bad{border-color:#d3dcf5;background:#f3f6fe;color:#1e3a8a}
+.rpb-orb-tile .hd{display:flex;align-items:center;gap:8px}.rpb-orbit-box .rpb-orb-tile svg{flex:none;width:34px;height:34px}.rpb-orb-tile strong{font-size:15px}.rpb-orb-tile ul{margin:4px 0 0;padding:0 0 0 15px;list-style:disc;font-size:12px;line-height:1.4;color:#334155}.rpb-orb-tile li{margin:0}
+.rpb-orb-more{margin-top:10px}.rpb-orb-more summary{cursor:pointer;color:#0B2D4F;font-size:13px;font-weight:600}.rpb-orb-more .rpb-orb-guide{margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.rpb-orbit-box svg text.rpb-orb-c{font-size:17px;font-weight:700;fill:#0B2D4F}.rpb-orbit-box svg text.rpb-orb-d{font-size:11.5px;font-weight:700;fill:#0B2D4F;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.rpb-orbit-box svg text.rpb-orb-n{font-size:11.5px;font-weight:600;fill:#334155}.rpb-orbit-box svg text.rpb-orb-n.sm{font-size:10.5px}.rpb-orbit-box svg text.rpb-orb-s{font-size:10.5px;fill:#6b7785}.rpb-orbit-box svg text.rpb-orb-s.off{fill:#b32620;font-weight:600}.rpb-orbit-box svg text.rpb-orb-v{font-size:13px;font-weight:700}
+.rpb-orb-card{transition:opacity .15s}.rpb-orb-legend.hov [data-g]:not(.on){opacity:.22}

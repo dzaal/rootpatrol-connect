@@ -2,7 +2,7 @@
 /**
  * Plugin Name: RootPatrol Connect
  * Description: View your hosting provider's existing RootPatrol security and uptime results.
- * Version: 0.7.109
+ * Version: 0.7.111
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Plugin URI: https://github.com/dzaal/rootpatrol-connect
@@ -14,7 +14,7 @@
 if (!defined('ABSPATH')) exit;
 final class RootPatrol_Connect
 {
-    const VERSION='0.7.109';
+    const VERSION='0.7.111';
     const OPTION='rootpatrol_connect_connection';
     const FEATURES_OPTION='rootpatrol_connect_features';
     const CAPABILITY='manage_options';
@@ -83,6 +83,10 @@ final class RootPatrol_Connect
         if(strpos($hook,'rootpatrol-connect-bots')!==false){
             wp_enqueue_script('rootpatrol-connect-world-map',plugins_url('assets/world-map.js',__FILE__),[],self::VERSION.'-'.(int)@filemtime(__DIR__.'/assets/world-map.js'),true);
             $deps[]='rootpatrol-connect-world-map';
+            // The animation, built from the RootPatrol panel (wordpress/tools/build-orbit.cjs)
+            wp_enqueue_style('rootpatrol-connect-orbit',plugins_url('assets/orbit.css',__FILE__),['rootpatrol-connect'],self::VERSION.'-'.(int)@filemtime(__DIR__.'/assets/orbit.css'));
+            wp_enqueue_script('rootpatrol-connect-orbit',plugins_url('assets/orbit.js',__FILE__),[],self::VERSION.'-'.(int)@filemtime(__DIR__.'/assets/orbit.js'),true);
+            $deps[]='rootpatrol-connect-orbit';
         }
         wp_enqueue_script('rootpatrol-connect',plugins_url('assets/connect.js',__FILE__),$deps,self::VERSION.'-'.(int)@filemtime(__DIR__.'/assets/connect.js'),true);
         $urls=[];foreach(self::enabledPages() as $key=>$label)$urls[$key]=admin_url('admin.php?page='.($key==='overview'?'rootpatrol-connect':'rootpatrol-connect-'.$key));

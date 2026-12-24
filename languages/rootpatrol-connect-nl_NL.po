@@ -1405,9 +1405,6 @@ msgstr "Bots rondom deze website"
 msgid "Updates every 2 min"
 msgstr "Ververst elke 2 min"
 
-msgid "No cached screenshot"
-msgstr "Geen schermafdruk in cache"
-
 msgid "Waiting for grouped bot counts from the customer API."
 msgstr "Wachten op gegroepeerde botaantallen uit de klant-API."
 
@@ -1504,9 +1501,6 @@ msgstr "Gevolgd"
 msgid "Skipped"
 msgstr "Overgeslagen"
 
-msgid "Click or hover any robot head to inspect its group."
-msgstr "Klik of beweeg over een robotkopje om de groep te bekijken."
-
 msgid "Reaching website"
 msgstr "Bereikt website"
 
@@ -1515,12 +1509,6 @@ msgstr "Op de site"
 
 msgid "Blocked"
 msgstr "Geblokkeerd"
-
-msgid "Inner circle: bots reaching the website"
-msgstr "Binnenste cirkel: bots die de website bereiken"
-
-msgid "Outer circle: blocked bots"
-msgstr "Buitenste cirkel: geblokkeerde bots"
 
 msgid "The inner circle shows visitors and AI search engines reaching your website; the outer circle shows blocked bots such as password guessers. Exact counts appear automatically once extended in the customer API."
 msgstr "De binnenste cirkel toont bezoekers en AI-zoekmachines die je website bereiken; de buitenste cirkel toont geblokkeerde bots zoals wachtwoordraders. Exacte aantallen verschijnen automatisch zodra de klant-API is uitgebreid."
@@ -1533,12 +1521,6 @@ msgstr "Mensen"
 
 msgid "Bad bots"
 msgstr "Slechte bots"
-
-msgid "Enter and stay in their own inner arc"
-msgstr "Komen binnen en blijven op hun eigen binnenboog"
-
-msgid "Bounce back at the outer shield"
-msgstr "Kaatsen terug bij het buitenschild"
 
 msgid "Subcategories"
 msgstr "Subcategorieën"
@@ -1569,12 +1551,6 @@ msgstr "Verspreid botverkeer"
 
 msgid "Movable label"
 msgstr "Verplaatsbaar label"
-
-msgid "Drag labels to reposition them. Use arrow keys when a label is focused."
-msgstr "Versleep labels om ze te verplaatsen. Gebruik de pijltjestoetsen wanneer een label focus heeft."
-
-msgid "Blocked browser traffic"
-msgstr "Geblokkeerd browserverkeer"
 
 msgid "Your hosting provider has not enabled this page."
 msgstr "Je hostingprovider heeft deze pagina niet ingeschakeld."
@@ -1752,3 +1728,36 @@ msgstr "Websites zonder verbindingen verbergen"
 
 msgid "No websites found"
 msgstr "Geen websites gevonden"
+
+msgid "Drag to turn, click to zoom"
+msgstr "Sleep om te draaien, klik om te zoomen"
+
+msgid "IP addresses of the last 12 hours"
+msgstr "IP-adressen van de afgelopen 12 uur"
+
+msgid "IP addresses of the last check"
+msgstr "IP-adressen van de laatste controle"
+
+msgid "No addresses in this period."
+msgstr "Geen adressen in deze periode."
+
+msgid "Scroll to zoom, drag to turn, double-click to reset, Esc to stop"
+msgstr "Scrol om te zoomen, sleep om te draaien, dubbelklik om te herstellen, Esc om te stoppen"
+
+msgid "The 200 busiest IP addresses of the last 12 hours"
+msgstr "De 200 drukste IP-adressen van de afgelopen 12 uur"
+
+msgid "What the figures mean"
+msgstr "Wat de figuren betekenen"
+
+msgid "Your website"
+msgstr "Uw website"
+
+msgid "{n} blocked"
+msgstr "{n} geblokkeerd"
+
+msgid "{n} requests"
+msgstr "{n} verzoeken"
+
+msgid "{shown} of {n} drawn"
+msgstr "{shown} van {n} getekend"

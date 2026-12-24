@@ -1,3 +1,13 @@
+## 0.7.111 — 2026-12-24
+
+- Bots around this website: the estimated number of addresses of a kind is never higher than its number of requests.
+
+## 0.7.110 — 2026-12-24
+
+- Bot Blocker: "Bots around this website" is now the same picture as in RootPatrol: a disk in perspective with your website on a monitor in the middle. Every figure is one IP address. Visitors and good bots walk in, stay for a while and leave without touching each other; bad and blocked bots bounce off the outer circle.
+- Drag sideways to turn the scene and up or down to tilt it, click and scroll to zoom, double-click to go back. Point at a figure for its address, country, network and number of requests.
+- A card per kind below the picture replaces the movable labels.
+
 ## 0.7.109 — 2026-12-22
 
 - Bot Protect is now called Bot Blocker, the same name as in RootPatrol, in every language.
